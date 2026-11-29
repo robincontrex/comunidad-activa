@@ -99,14 +99,26 @@ const DATA = {
 
   // Tipos de lugares que se buscan en vivo en OpenStreetMap
   tiposLugar: {
-    police: { nombre: "Policía", icono: "shield", color: "#2563eb" },
-    c5: { nombre: "C5 / Seguridad", icono: "radio", color: "#1e3a8a" },
-    hospital: { nombre: "Hospital", icono: "hospital", color: "#dc2626" },
-    clinic: { nombre: "Clínica / Centro de salud", icono: "hospital", color: "#e11d48" },
+    police: { nombre: "Seguridad", icono: "shield", color: "#2563eb" },
+    hospital: { nombre: "Hospitales", icono: "hospital", color: "#dc2626" },
+    clinic: { nombre: "Centros de salud", icono: "pulse", color: "#e11d48" },
     fire_station: { nombre: "Bomberos", icono: "flame", color: "#ea580c" },
+    justicia: { nombre: "Fiscalía y justicia", icono: "scale", color: "#0f766e" },
     social: { nombre: "Apoyo social", icono: "heart", color: "#7c3aed" },
-    justicia: { nombre: "Fiscalía / Justicia", icono: "scale", color: "#0f766e" },
   },
+  // Quién puede atenderse en cada servicio de salud (se muestran en este orden)
+  accesoSalud: {
+    gratuito: { texto: "Gratuito · toda la población", color: "ver", orden: 0 },
+    cruzroja: { texto: "Urgencias para todos · Cruz Roja", color: "nar", orden: 1 },
+    derechohabientes: { texto: "Derechohabientes", color: "gri", orden: 2 },
+  },
+  tiposEspacio: {
+    biblioteca: { nombre: "Biblioteca pública", icono: "book" },
+    cultura: { nombre: "Centro cultural", icono: "sparkles" },
+    comunitario: { nombre: "Centro comunitario", icono: "users" },
+    deporte: { nombre: "Espacio deportivo", icono: "footprints" },
+  },
+
 
   // ---------------- Prevención ----------------
   prevencion: [
@@ -178,11 +190,6 @@ const DATA = {
     opciones: ["Falta de iluminación", "Robos", "Violencia en espacios públicos", "Consumo de sustancias", "Calles en mal estado"],
     baseVotos: [14, 22, 9, 11, 7], // votos de muestra para la demostración
   },
-  actividades: [
-    { titulo: "Taller: cómo pedir ayuda ante la violencia", fecha: "Sáb 6 dic · 10:00", lugar: "Centro comunitario de tu colonia", icono: "users" },
-    { titulo: "Jornada de recuperación de espacios públicos", fecha: "Dom 14 dic · 9:00", lugar: "Parque de la colonia", icono: "tree" },
-    { titulo: "Campaña: Ilumina tu calle", fecha: "Todo diciembre", lugar: "Cuernavaca", icono: "bulb" },
-  ],
 
   // ---------------- Alertas ----------------
   // Los avisos de clima, lluvia y sismos se obtienen EN VIVO (ver avisos.js).

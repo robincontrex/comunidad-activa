@@ -385,3 +385,8 @@ body.sin-nav .tabbar { display: none; }
 }
 :root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9); }
 .card.grad .cuerpo p, .card.grad .fila .cuerpo p { color: rgba(255,255,255,.85); }
+
+/* Alto contraste (baja visión) */
+:root[data-contraste] { --tinta-2: var(--tinta); --tinta-3: var(--tinta); --borde: #6b6785; }
+@media (prefers-color-scheme: dark) { :root[data-contraste]:not([data-theme="light"]) { --borde: #9a95b8; } }
+:root[data-contraste] .btn.sec { outline: 2px solid var(--p); }

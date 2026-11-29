@@ -22,19 +22,29 @@ const LUGARES = (() => {
     return `[out:json][timeout:25];(
       nwr["amenity"~"^(police|hospital|clinic|fire_station|courthouse)$"]${a};
       nwr["emergency"="ambulance_station"]${a};
-      nwr["name"~"C5|C-5|Fiscal|Justicia para las Mujeres|Cruz Roja|Instituto de la Mujer|DIF",i]["amenity"!~"^(restaurant|cafe|bar|fast_food|school|university|parking|pharmacy)$"]${a};
+      nwr["name"~"C5|C-5|Fiscal|Justicia para las Mujeres|Cruz Roja|DIF|Protecci.n Civil|Tr.nsito|Guardia Nacional",i]["amenity"!~"^(restaurant|cafe|bar|fast_food|school|university|parking|pharmacy)$"]${a};
     );out center tags 250;`;
   }
 
+  // Devuelve { tipo, sub, acceso } o null. Solo servicios de salud PÚBLICOS.
   function clasificar(t) {
-    const n = (t.name || "").toLowerCase();
-    if (/\bc5\b|c-5|centro de (coordinaci|comando)/.test(n)) return "c5";
-    if (/fiscal|justicia/.test(n) || t.amenity === "courthouse") return "justicia";
-    if (/\bdif\b|instituto de la mujer/.test(n)) return "social";
-    if (t.amenity === "fire_station" || /bombero/.test(n)) return "fire_station";
-    if (t.amenity === "police" || /polic|tr.nsito|protecci.n civil/.test(n)) return "police";
-    if (t.amenity === "hospital" || /cruz roja/.test(n) || t.emergency === "ambulance_station") return "hospital";
-    if (t.amenity === "clinic") return "clinic";
+    const n = (t.name || "").toLowerCase(), op = (t.operator || "").toLowerCase(), opt = t["operator:type"] || "";
+    if (/\bc5\b|c-5|centro de (coordinaci|comando)/.test(n)) return { tipo: "police", sub: "Centro de mando C5" };
+    if (/fiscal/.test(n)) return { tipo: "justicia", sub: "Fiscalía" };
+    if (/justicia para las mujeres/.test(n)) return { tipo: "justicia", sub: "Atención a mujeres" };
+    if (t.amenity === "courthouse") return { tipo: "justicia", sub: "Juzgados" };
+    if (/\bdif\b/.test(n)) return { tipo: "social", sub: "Apoyo familiar" };
+    if (t.amenity === "fire_station" || /bombero/.test(n)) return { tipo: "fire_station", sub: "Bomberos" };
+    if (/protecci.n civil/.test(n)) return { tipo: "police", sub: "Protección Civil" };
+    if (/tr.nsito/.test(n)) return { tipo: "police", sub: "Tránsito" };
+    if (t.amenity === "police" || /polic|seguridad p.blica|comandancia|guardia nacional/.test(n)) return { tipo: "police", sub: "Policía" };
+    if (/cruz roja/.test(n)) return { tipo: "hospital", acceso: "cruzroja", sub: "Urgencias y ambulancias" };
+    if (["hospital", "clinic"].includes(t.amenity)) {
+      const tipo = t.amenity;
+      if (/imss(?!.bienestar)|issste|isste|militar|sedena|pemex/.test(n + " " + op) && !/bienestar/.test(n + " " + op)) return { tipo, acceso: "derechohabientes" };
+      if (/centro de salud|hospital general|hospital comunitario|servicios de salud|secretar.a de salud|ssm|imss.bienestar|insabi|capasits|uneme|cecosama/.test(n + " " + op) || ["government", "public"].includes(opt)) return { tipo, acceso: "gratuito" };
+      return null; // privados: no se muestran
+    }
     return null;
   }
   const RUIDO = /^(edificio|calle|acceso|estacionam|cancha|s\/n)/i;
@@ -43,12 +53,12 @@ const LUGARES = (() => {
     return (json.elements || []).map(e => {
       const t = e.tags || {}, nombre = t.name;
       if (!nombre || RUIDO.test(nombre)) return null;
-      const tipo = clasificar(t), lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon;
-      if (!tipo || lat == null) return null;
+      const c = clasificar(t), lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon;
+      if (!c || lat == null) return null;
       return {
-        nombre, tipo, lat, lng,
+        nombre, ...c, lat, lng, urgencias: t.emergency === "yes",
         direccion: [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" "),
-        tel: t.phone || t["contact:phone"] || "",
+        tel: (t.phone || t["contact:phone"] || "").split(";")[0].trim(),
         horario: t.opening_hours === "24/7" ? "24 horas" : "",
       };
     }).filter(Boolean);

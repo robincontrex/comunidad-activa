@@ -17,7 +17,7 @@ const store = {
 const contactos = () => store.get("contactos", []);
 const perfil = () => store.get("perfil", { nombre: "", colonia: "" });
 const prefs = () => {
-  const p = store.get("prefs", { discreto: false, alertas: DATA.tiposAlerta });
+  const p = { discreto: false, alertas: DATA.tiposAlerta, letra: "normal", contraste: false, voz: false, idioma: "es", ...store.get("prefs", {}) };
   if (!p.alertas || p.alertas.some(a => !DATA.tiposAlerta.includes(a))) p.alertas = DATA.tiposAlerta;
   return p;
 };
@@ -43,6 +43,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 function toast(m, ms = 2600) {
   const t = document.getElementById("toast");
   t.textContent = m; t.classList.add("on");
+  if (typeof ACCESIBLE !== "undefined" && ACCESIBLE.activo()) ACCESIBLE.hablar(m, false);
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), ms);
 }
 const telLink = t => "tel:" + String(t).replace(/[^\d+]/g, "");
@@ -270,21 +271,21 @@ V[""] = () => {
       </div>
     </div>
     <h1>${saludo()}${p.nombre ? ", " + esc(p.nombre) : ""}</h1>
-    <p>¿Qué necesitas hoy?</p>
+    <p>${T("queNecesitasHoy")}</p>
   </section>
 
   <div class="sos-card">
-    <button class="sos-btn" id="sos-home" aria-label="Botón de emergencia: mantén presionado"><span class="nucleo"><b>SOS</b><small>Mantén presionado</small></span></button>
-    <div class="txt"><h3>Botón de emergencia</h3><p>Llama al 911 y envía tu ubicación a tus contactos de confianza.</p></div>
+    <button class="sos-btn" id="sos-home" aria-label="Botón de emergencia: mantén presionado"><span class="nucleo"><b>SOS</b><small>${T("mantenPresionado")}</small></span></button>
+    <div class="txt"><h3>${T("botonEmergencia")}</h3><p>${T("botonEmergenciaSub")}</p></div>
   </div>
 
   <div class="cont">
-    <div class="seccion-tit"><h2>¿Qué necesitas?</h2></div>
+    <div class="seccion-tit"><h2>${T("queNecesitas")}</h2></div>
     <div class="grid2">
-      <a class="accion" href="#/riesgo"><span class="tile c-nar">${icon("alert")}</span><div><h3>Estoy en riesgo</h3><p>No es emergencia, pero no me siento segura/o</p></div></a>
-      <a class="accion" href="#/reportar"><span class="tile c-azu">${icon("mappin")}</span><div><h3>Reportar</h3><p>Un riesgo en mi comunidad</p></div></a>
-      <a class="accion" href="#/apoyo"><span class="tile c-mor">${icon("heart")}</span><div><h3>Necesito apoyo</h3><p>Hablar con alguien u orientación</p></div></a>
-      <a class="accion" href="#/prevenir"><span class="tile c-ver">${icon("shieldcheck")}</span><div><h3>Prevenir</h3><p>Consejos y "¿Qué harías si…?"</p></div></a>
+      <a class="accion" href="#/riesgo"><span class="tile c-nar">${icon("alert")}</span><div><h3>${T("enRiesgo")}</h3><p>${T("enRiesgoSub")}</p></div></a>
+      <a class="accion" href="#/reportar"><span class="tile c-azu">${icon("mappin")}</span><div><h3>${T("reportar")}</h3><p>${T("reportarSub")}</p></div></a>
+      <a class="accion" href="#/apoyo"><span class="tile c-mor">${icon("heart")}</span><div><h3>${T("apoyo")}</h3><p>${T("apoyoSub")}</p></div></a>
+      <a class="accion" href="#/prevenir"><span class="tile c-ver">${icon("shieldcheck")}</span><div><h3>${T("prevenir")}</h3><p>${T("prevenirSub")}</p></div></a>
     </div>
 
     <div style="height:14px"></div>
@@ -368,13 +369,13 @@ const TIPOS_SOS = { seguridad: { n: "Seguridad", i: "shield" }, medica: { n: "M�
 V["sos"] = () => {
   if (sos.fase === "cuenta") return `<div class="pantalla-sos">
     <span class="chip" style="background:rgba(255,255,255,.2);color:#fff">${icon("siren", "s")} ALERTA DE EMERGENCIA</span>
-    <h1>Se llamará al 911 en…</h1>
+    <h1>${T("seLlamara")}</h1>
     <div class="cuenta" id="sos-n">${sos.n}</div>
     <p style="opacity:.9;margin-bottom:12px">¿Qué tipo de emergencia es?</p>
     <div class="tipos-sos">${Object.entries(TIPOS_SOS).map(([k, t]) => `<button class="tipo-sos ${sos.tipo === k ? "on" : ""}" data-tipo="${k}">${icon(t.i)}${t.n}</button>`).join("")}</div>
     <div class="ubic-sos" id="sos-ubic">${icon("locate", "s")}Obteniendo tu ubicación…</div>
     <div style="flex:1;min-height:24px"></div>
-    <button class="btn blanco bloque" id="sos-cancelar" style="max-width:420px;height:58px;font-size:1.1rem">${icon("x")}Cancelar</button>
+    <button class="btn blanco bloque" id="sos-cancelar" style="max-width:420px;height:58px;font-size:1.1rem">${icon("x")}${T("cancelar")}</button>
     <button class="btn fantasma" id="sos-ya" style="color:#fff;margin-top:8px">Llamar ahora</button>
   </div>`;
   const c = contactos();
@@ -395,6 +396,7 @@ V["sos"].despues = () => {
   clearInterval(sos.timer);
   if (sos.fase === "cuenta") {
     if (!sos.ubic) ubicacion().then(u => { sos.ubic = u; const el = document.getElementById("sos-ubic"); if (el) el.innerHTML = icon("mappin", "s") + (u ? `Ubicación lista${u.prec ? ` · precisión ±${u.prec} m` : ""}` : "No se pudo obtener la ubicación"); });
+    if (ACCESIBLE.activo()) ACCESIBLE.hablar(`Alerta de emergencia. Se llamará al 911 en ${sos.n} segundos. Toca cancelar si fue un error.`);
     const llamar = () => { clearInterval(sos.timer); sos.fase = "activa"; if (navigator.vibrate) navigator.vibrate([400, 200, 400]); render(); location.href = "tel:911"; };
     sos.timer = setInterval(() => {
       sos.n--; const el = document.getElementById("sos-n");
@@ -690,7 +692,7 @@ async function buscarLugares() {
   // 3) Actualización en vivo (si los servidores responden)
   const vivos = await LUGARES.vivo(yo.lat, yo.lng);
   if (!document.getElementById("mp-estado")) return;
-  if (vivos) { ponerLugares(LUGARES.unir(vivos, LUGARES.base()), yo); pintarLugares(); }
+  if (vivos) { ponerLugares(LUGARES.unir(LUGARES.base(), vivos), yo); pintarLugares(); }
   est.innerHTML = pie(vivos ? " · actualizado en vivo" : "");
 }
 function pintarLugares() {
@@ -706,27 +708,29 @@ function pintarLugares() {
       : `<div class="vacio"><p>No tienes reportes con ubicación.</p><a class="btn sec" href="#/reportar">Hacer un reporte</a></div>`;
     return;
   }
-  const ls = mapaEstado.lugares.filter(l => f === "todos" || l.tipo === f);
+  let ls = mapaEstado.lugares.filter(l => f === "todos" || l.tipo === f);
+  if (f === "hospital" || f === "clinic") ls = [...ls].sort((a, b) => (DATA.accesoSalud[a.acceso]?.orden ?? 9) - (DATA.accesoSalud[b.acceso]?.orden ?? 9) || a.d - b.d);
   ls.forEach(l => {
     const t = DATA.tiposLugar[l.tipo];
-    if (mapa) L.marker([l.lat, l.lng], { icon: pinIcon(t.color, t.icono), lugar: true }).addTo(capaLugares)
-      .bindPopup(`<b>${esc(l.nombre)}</b><br>${t.nombre} · ${fmtDist(l.d)}${l.direccion ? "<br>" + esc(l.direccion) : ""}<br><a href="${rutaA(l.lat, l.lng)}" target="_blank" rel="noopener">Cómo llegar</a>`);
+    if (mapa) L.marker([l.lat, l.lng], { icon: pinIcon(t.color, l.sub === "Centro de mando C5" ? "radio" : t.icono), lugar: true }).addTo(capaLugares)
+      .bindPopup(`<b>${esc(l.nombre)}</b><br>${esc(l.sub || t.nombre)} · ${fmtDist(l.d)}${l.acceso ? "<br>" + DATA.accesoSalud[l.acceso].texto + (l.inst ? " " + l.inst : "") : ""}<br><a href="${rutaA(l.lat, l.lng)}" target="_blank" rel="noopener">Cómo llegar</a>`);
   });
   if (!mapaEstado.lugares.length) { lista.innerHTML = ""; return; }
-  if (!ls.length) {
-    const yo = mapaEstado.yo, t = DATA.tiposLugar[f];
-    lista.innerHTML = `<div class="vacio"><p>No hay ${t.nombre.toLowerCase()} registrados en OpenStreetMap cerca de ti.</p>
-      <a class="btn sec" target="_blank" rel="noopener" href="${LUGARES.enGoogleMaps(f === "c5" ? "C5 Morelos" : t.nombre, yo.lat, yo.lng)}">${icon("external", "s")}Buscar en Google Maps</a></div>`;
-    return;
-  }
-  lista.innerHTML = ls.slice(0, 30).map(l => {
-    const t = DATA.tiposLugar[l.tipo];
+  const yo = mapaEstado.yo;
+  const masGoogle = { police: ["policía", "Ver más módulos de policía en Google Maps"], hospital: ["hospital público", "Ver más hospitales en Google Maps"], clinic: ["centro de salud", "Ver más centros de salud en Google Maps"], fire_station: ["bomberos", "Ver más estaciones de bomberos"], justicia: ["Fiscalía Morelos", "Ver más oficinas en Google Maps"], social: ["DIF", "Ver más en Google Maps"] }[f];
+  const extra = masGoogle ? `<a class="btn sec bloque" style="margin-bottom:12px" target="_blank" rel="noopener" href="${LUGARES.enGoogleMaps(masGoogle[0], yo.lat, yo.lng)}">${icon("external", "s")}${masGoogle[1]}</a>` : "";
+  const nota = f === "police" ? aviso("info", "info", "OpenStreetMap solo tiene registrados estos puntos de seguridad en la zona. Para ver todos los módulos de policía, usa el botón de Google Maps.")
+    : (f === "hospital" || f === "clinic") ? aviso("ver", "heart", "Primero aparecen los servicios <b>gratuitos para toda la población</b>. No se incluyen hospitales ni clínicas privadas.") : "";
+  if (!ls.length) { lista.innerHTML = `<div class="vacio"><p>No hay lugares de este tipo registrados cerca.</p></div>${extra}`; return; }
+  lista.innerHTML = nota + ls.slice(0, 30).map(l => {
+    const t = DATA.tiposLugar[l.tipo], a = l.acceso && DATA.accesoSalud[l.acceso];
     return `<div class="card">
-      <div class="fila"><span class="tile" style="background:${t.color}1a;color:${t.color}">${icon(t.icono)}</span>
-        <div class="cuerpo"><h3>${esc(l.nombre)}</h3><p>${t.nombre} · <b>${fmtDist(l.d)}</b>${l.horario ? " · " + esc(l.horario) : ""}</p>${l.direccion ? `<p>${esc(l.direccion)}</p>` : ""}</div></div>
+      <div class="fila" style="align-items:flex-start"><span class="tile" style="background:${t.color}1a;color:${t.color}">${icon(l.sub === "Centro de mando C5" ? "radio" : t.icono)}</span>
+        <div class="cuerpo"><h3>${esc(l.nombre)}</h3><p>${esc(l.sub || t.nombre)} · <b>${fmtDist(l.d)}</b>${l.urgencias ? " · Urgencias" : ""}</p>${l.direccion ? `<p>${esc(l.direccion)}</p>` : ""}
+        ${a ? `<p style="margin-top:6px"><span class="chip ${a.color}">${a.texto}${l.inst ? " " + l.inst : ""}</span></p>` : ""}</div></div>
       <div class="btns">${l.tel ? `<a class="btn chico" href="${telLink(l.tel)}">${icon("phone", "s")}Llamar</a>` : ""}<a class="btn sec chico" target="_blank" rel="noopener" href="${rutaA(l.lat, l.lng)}">${icon("navigation", "s")}Cómo llegar</a></div>
     </div>`;
-  }).join("");
+  }).join("") + extra;
 }
 
 // ---------------- Prevenir ----------------
@@ -854,11 +858,25 @@ V["comunidad"] = () => {
       <button class="btn bloque" style="margin-top:10px" id="cm-env">${icon("send", "s")}Enviar propuesta</button>
       ${props.length ? `<p class="t3" style="margin:10px 0 0">Has enviado ${props.length} propuesta(s). ¡Gracias!</p>` : ""}</div>
 
-    <div class="seccion-tit"><h2>Actividades</h2><span class="chip gri">Muestra</span></div>
-    <div class="lista">${DATA.actividades.map(a => item({ icono: a.icono, color: "ver", titulo: a.titulo, sub: `${a.fecha} · ${a.lugar}`, flecha: false, tag: "div" })).join("")}</div>
+    <div class="seccion-tit"><h2>Espacios y actividades cerca de ti</h2></div>
+    <p class="t2" style="font-size:.88rem;margin-top:-4px">Bibliotecas, centros culturales, centros comunitarios y deportivos <b>públicos</b>. Muchos ofrecen talleres gratuitos: pregunta por su programación.</p>
+    <div class="chips" id="es-f">${[["todos", "Todos"], ...Object.entries(DATA.tiposEspacio).map(([k, t]) => [k, t.nombre])].map(([k, n], i) => `<button class="chip-sel ${i ? "" : "on"}" data-es="${k}">${n}</button>`).join("")}</div>
+    <div id="espacios"><div class="cargando"><span class="spinner"></span>Buscando espacios cerca de ti…</div></div>
+    <p class="t3">Fuente: OpenStreetMap. Se ordenan según tu ubicación.</p>
   </div>`;
 };
-V["comunidad"].despues = () => {
+V["comunidad"].despues = async () => {
+  let filtro = "todos", yo = store.get("ultimaUbic", null) || DATA.centroMapa;
+  const pintar = () => {
+    const el = document.getElementById("espacios"); if (!el) return;
+    const ls = ESPACIOS_COMUNIDAD.filter(e => filtro === "todos" || e.tipo === filtro).map(e => ({ ...e, d: distKm(yo, e) })).sort((a, b) => a.d - b.d).slice(0, 6);
+    el.innerHTML = ls.map(e => { const t = DATA.tiposEspacio[e.tipo]; return `<div class="card"><div class="fila" style="align-items:flex-start"><span class="tile c-ver">${icon(t.icono)}</span>
+      <div class="cuerpo"><h3>${esc(e.nombre)}</h3><p>${t.nombre} · <b>${fmtDist(e.d)}</b></p>${e.direccion ? `<p>${esc(e.direccion)}</p>` : ""}</div></div>
+      <div class="btns">${e.tel ? `<a class="btn chico" href="${telLink(e.tel)}">${icon("phone", "s")}Preguntar actividades</a>` : ""}<a class="btn sec chico" target="_blank" rel="noopener" href="${rutaA(e.lat, e.lng)}">${icon("navigation", "s")}Cómo llegar</a></div></div>`; }).join("");
+  };
+  $app.querySelectorAll("[data-es]").forEach(b => b.onclick = () => { filtro = b.dataset.es; $app.querySelectorAll("[data-es]").forEach(x => x.classList.toggle("on", x === b)); pintar(); });
+  pintar();
+  ubicacion().then(u => { if (u) { yo = u; pintar(); } });
   document.getElementById("cm-col").onchange = e => { store.set("perfil", { ...perfil(), colonia: e.target.value }); render(); };
   $app.querySelectorAll("[data-voto]").forEach(b => b.onclick = () => { store.set("voto", +b.dataset.voto); toast("¡Gracias por participar!"); render(); });
   document.getElementById("cm-env").onclick = () => {
@@ -954,6 +972,26 @@ V["perfil"] = () => {
     <h2>Avisos que quiero recibir</h2>
     <div class="lista">${DATA.tiposAlerta.map(t => `<div class="item"><span class="cuerpo"><b>${t}</b></span><label class="switch"><input type="checkbox" data-al="${t}" ${pr.alertas.includes(t) ? "checked" : ""}><span></span></label></div>`).join("")}</div>
 
+    <h2>Accesibilidad</h2>
+    <div class="card">
+      <h3 style="margin-bottom:10px">Tamaño de letra</h3>
+      <div class="chips" style="padding-bottom:0">${[["normal", "Normal"], ["grande", "Grande"], ["muygrande", "Muy grande"]].map(([k, n]) => `<button class="chip-sel ${pr.letra === k ? "on" : ""}" data-letra="${k}" style="font-size:${{ normal: ".85rem", grande: "1rem", muygrande: "1.15rem" }[k]}">${n}</button>`).join("")}</div>
+    </div>
+    <div class="lista">
+      <div class="item"><span class="tile c-p">${icon("sparkles")}</span><span class="cuerpo"><b>Alto contraste</b><small>Textos más oscuros y bordes más marcados</small></span><label class="switch"><input type="checkbox" id="pf-con" ${pr.contraste ? "checked" : ""} aria-label="Alto contraste"><span></span></label></div>
+      <div class="item"><span class="tile c-p">${icon("megaphone")}</span><span class="cuerpo"><b>Modo voz</b><small>La app lee en voz alta. Un toque para escuchar, dos toques para activar</small></span><label class="switch"><input type="checkbox" id="pf-voz" ${pr.voz ? "checked" : ""} ${ACCESIBLE.soportaVoz ? "" : "disabled"} aria-label="Modo voz"><span></span></label></div>
+    </div>
+    ${ACCESIBLE.soportaVoz ? `<button class="btn sec bloque" id="pf-probar" style="margin-bottom:12px">${icon("megaphone", "s")}Probar voz / leer esta pantalla</button>` : aviso("nar", "info", "Tu navegador no tiene voz. Usa el lector de pantalla de tu celular.")}
+    ${aviso("info", "info", "Si usas <b>VoiceOver</b> (iPhone) o <b>TalkBack</b> (Android), la app también funciona con ellos. Actívalos en Configuración → Accesibilidad.")}
+
+    <h2>Idioma</h2>
+    <div class="card">
+      <label class="et" for="pf-idioma" style="margin-top:0">Idioma de la app</label>
+      <select id="pf-idioma">${IDIOMAS.map(l => `<option value="${l.id}" ${pr.idioma === l.id ? "selected" : ""}>${l.nombre}${l.nativo !== l.nombre ? " · " + l.nativo : ""}</option>`).join("")}</select>
+      ${traduccionCompleta(pr.idioma) ? "" : `<div style="margin-top:12px">${aviso("nar", "users", `La traducción a <b>${IDIOMAS.find(l => l.id === pr.idioma).nombre}</b> está en preparación con personas hablantes. Mientras tanto verás las frases que falten en español.`)}</div>`}
+      <p class="t3" style="margin:8px 0 0">Lenguas indígenas más habladas en Morelos.</p>
+    </div>
+
     <h2>Privacidad y seguridad</h2>
     <div class="lista">
       <div class="item"><span class="tile c-mor">${icon("eyeoff")}</span><span class="cuerpo"><b>Modo discreto</b><small>Las pantallas no quedan en el historial del botón “atrás”</small></span><label class="switch"><input type="checkbox" id="pf-d" ${pr.discreto ? "checked" : ""}><span></span></label></div>
@@ -976,6 +1014,12 @@ V["perfil"].despues = () => {
   };
   $app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const cs = contactos(); cs.splice(b.dataset.q, 1); store.set("contactos", cs); render(); });
   $app.querySelectorAll("[data-al]").forEach(c => c.onchange = () => store.set("prefs", { ...prefs(), alertas: [...$app.querySelectorAll("[data-al]:checked")].map(x => x.dataset.al) }));
+  $app.querySelectorAll("[data-letra]").forEach(b => b.onclick = () => { store.set("prefs", { ...prefs(), letra: b.dataset.letra }); render(); });
+  document.getElementById("pf-con").onchange = e => { store.set("prefs", { ...prefs(), contraste: e.target.checked }); render(); };
+  const pv = document.getElementById("pf-voz");
+  pv.onchange = e => { store.set("prefs", { ...prefs(), voz: e.target.checked }); ACCESIBLE.aplicar(prefs()); if (e.target.checked) ACCESIBLE.hablar("Modo voz activado. Toca una vez cualquier botón para escuchar qué es, y dos veces para activarlo."); };
+  const pp = document.getElementById("pf-probar"); if (pp) pp.onclick = () => ACCESIBLE.leerPantalla();
+  document.getElementById("pf-idioma").onchange = e => { store.set("prefs", { ...prefs(), idioma: e.target.value }); render(); };
   document.getElementById("pf-d").onchange = e => { store.set("prefs", { ...prefs(), discreto: e.target.checked }); toast(e.target.checked ? "Modo discreto activado" : "Modo discreto desactivado"); };
   document.getElementById("pf-onb").onclick = () => { onbPaso = 0; store.set("intro", false); location.hash = "#/bienvenida"; };
   document.getElementById("pf-foto").onchange = e => { const f = e.target.files[0]; if (f) leerFoto(f, 256, d => { store.set("foto", d) ? toast("Foto actualizada") : toast("No se pudo guardar la foto"); render(); }); };
@@ -1022,14 +1066,20 @@ function render() {
   $app.innerHTML = vista(partes.slice(1));
   vista.despues?.(partes.slice(1));
   $app.querySelectorAll("[data-salir]").forEach(b => b.onclick = salidaRapida);
-  document.querySelectorAll(".tabbar [data-tab]").forEach(a => a.classList.toggle("on", a.dataset.tab === ruta));
+  document.querySelectorAll(".tabbar [data-tab]").forEach(a => {
+    a.classList.toggle("on", a.dataset.tab === ruta);
+    const k = { "": "inicio", mapa: "mapa", comunidad: "comunidad", perfil: "perfil" }[a.dataset.tab];
+    a.innerHTML = `<span class="ti">${icon(a.dataset.icono)}</span>${T(k)}`;
+  });
+  ACCESIBLE.aplicar(prefs());
+  if (ACCESIBLE.activo() && ruta !== "sos") setTimeout(() => ACCESIBLE.leerPantalla(), 350);
 }
 function salidaRapida() {
   if (prefs().discreto) history.replaceState(null, "", location.pathname);
   location.replace("https://www.google.com/search?q=clima+en+cuernavaca");
 }
 
-document.querySelectorAll(".tabbar [data-icon]").forEach(s => s.innerHTML = icon(s.dataset.icon));
+document.querySelectorAll(".tabbar [data-icon]").forEach(s => { s.parentElement.dataset.icono = s.dataset.icon; s.innerHTML = icon(s.dataset.icon); });
 addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
 document.addEventListener("click", e => {
   const a = e.target.closest('a[href^="#"]');

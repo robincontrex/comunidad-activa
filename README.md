@@ -19,7 +19,9 @@ Además: **bienvenida** la primera vez, botón **Salir** (salida rápida a una p
 
 ## Datos reales
 
-- **Mapa "Cerca de ti":** 47 lugares reales de Cuernavaca descargados de OpenStreetMap (`lugares-base.js`): **C5 Morelos**, Centro de Justicia para las Mujeres, Fiscalía, DIF Cuernavaca, Cruz Roja, Hospital Parres, IMSS, ISSSTE, bomberos y policía, con su nombre real y distancia. Funcionan al instante y sin internet; si hay conexión, la app intenta actualizarlos en vivo.
+- **Mapa "Cerca de ti":** lugares reales de Cuernavaca descargados de OpenStreetMap (`lugares-base.js`): **C5 Morelos**, Centro de Justicia para las Mujeres, Fiscalía, DIF Cuernavaca, Cruz Roja, Hospital Parres, IMSS, ISSSTE, bomberos y policía, con su nombre real y distancia. Funcionan al instante y sin internet; si hay conexión, la app intenta actualizarlos en vivo.
+- **Salud solo pública:** primero lo gratuito para toda la población (Servicios de Salud / IMSS-Bienestar), luego Cruz Roja y al final IMSS/ISSSTE/SEDENA (derechohabientes). Los privados no se muestran.
+- **Comunidad:** espacios públicos reales cerca de la persona (bibliotecas, centros culturales y comunitarios, deportivos), ordenados por distancia.
 - **Avisos en vivo:** clima y probabilidad de lluvia por hora (Open-Meteo), sismos recientes en 400 km (USGS) y enlaces al tráfico en vivo de Google Maps y Waze. Las alertas de lluvia, tormenta, calor o sismo se generan solas a partir de esos datos.
 - **Líneas nacionales:** 911, 089, Línea de las Mujeres (079 opción 1) y Línea de la Vida (800 911 2000).
 - **Instituciones de Cuernavaca:** nombres y direcciones de documentos oficiales. Las marcadas **"Confirmar datos"** deben verificarse antes de presentar.
@@ -37,6 +39,12 @@ La app puede pedir correo y contraseña y **enviar correos reales** (verificaci�
 Opcional: en **Authentication → Plantillas** puedes cambiar el idioma y el texto del correo.
 
 Mientras `FIREBASE_CONFIG` sea `null`, la app funciona sin cuentas (modo demostración).
+
+## Accesibilidad e idiomas
+
+- **Letra grande / muy grande** y **alto contraste** para baja visión (Perfil → Accesibilidad).
+- **Modo voz** para personas ciegas: la app lee cada pantalla en voz alta (voz del propio celular). Un toque = escuchar, dos toques = activar. También funciona con VoiceOver y TalkBack.
+- **Idiomas:** español, náhuatl, mixteco (tu'un savi) y tlapaneco (me'phaa). Las traducciones están en `idiomas.js` y deben hacerlas personas hablantes; mientras falten, se muestra el español.
 
 ## Botón SOS y llamada
 
@@ -85,5 +93,7 @@ Y abrir `http://localhost:8000`.
 - `lugares-base.js` — lugares reales de Cuernavaca (OpenStreetMap)
 - `lugares.js` — actualización en vivo de lugares
 - `avisos.js` — clima, lluvia y sismos en vivo
+- `idiomas.js` — textos por idioma
+- `accesibilidad.js` — letra grande, contraste y modo voz
 - `auth.js` + `firebase-config.js` — cuentas con correo y contraseña
 - `sw.js` + `manifest.webmanifest` — lo que la hace instalable y usable sin internet
