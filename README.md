@@ -10,30 +10,35 @@ Prototipo (MVP) escolar. Es una **web app instalable (PWA)**: funciona en Androi
 
 | Pilar | Pantallas |
 |---|---|
-| 🛡️ **Prevenir** | Prevención · Aprende ("¿Qué harías si…?") · Alertas |
-| 🆘 **Proteger** | Emergencia · Estoy en riesgo · Acompáñame |
-| 🤝 **Participar** | Reportar · Comunidad (Mi colonia, encuesta, propuestas) · Mapa |
-| 💜 **Apoyar** | Necesito apoyo (flujo guiado + directorio) · Mis reportes |
+| 🛡️ **Prevenir** | Prevenir · "¿Qué harías si…?" · Alertas |
+| 🆘 **Proteger** | Botón SOS (mantener presionado + 5 s para cancelar) · Emergencia · Estoy en riesgo · Acompáñame |
+| 🤝 **Participar** | Reportar (con mapa y pin movible) · Mis reportes · Comunidad · Mapa "Cerca de ti" |
+| 💜 **Apoyar** | Necesito apoyo (flujo guiado) · Líneas 24 h · Directorio de instituciones de Cuernavaca |
 
-Además: **Salir rápido** (botón arriba a la derecha) y **Modo discreto** (en Perfil), pensados para personas que viven violencia y cuyo celular podría ser revisado.
+Además: **bienvenida** la primera vez, botón **Salir** (salida rápida a una página neutral) y **modo discreto**, pensados para personas que viven violencia.
+
+## Datos reales
+
+- **Lugares cerca de ti:** la app consulta en vivo **OpenStreetMap** y muestra policía, C5, hospitales, clínicas, bomberos, Cruz Roja, Fiscalía, DIF, etc. **con su nombre real** y la distancia. Si OpenStreetMap no responde, ofrece buscarlos en Google Maps.
+- **Líneas nacionales:** 911, 089, Línea de las Mujeres (079 opción 1) y Línea de la Vida (800 911 2000).
+- **Instituciones de Cuernavaca:** nombres y direcciones de documentos oficiales (Servicios de Salud de Morelos 2025, Ayuntamiento de Cuernavaca). Las marcadas como **"Confirmar datos"** deben verificarse antes de presentar.
+- **Demostración:** los avisos de Alertas, las actividades y los votos base de la encuesta son de muestra; el avance de los reportes se simula con el botón "Simular respuesta".
 
 ## ¿Qué funciona de verdad y qué es demostración?
 
 | Nivel | Funciones |
 |---|---|
-| ✅ **Funciona** | Llamar al 911, compartir ubicación por WhatsApp, contactos de confianza, Acompáñame con temporizador, Prevención, quiz, Necesito apoyo, mapa (OpenStreetMap), servicios cerca de mí, salir rápido, modo discreto |
-| 🎬 **Demo** | Reportes y su seguimiento (el botón "Demo: avanzar estado" simula al municipio), encuesta, propuestas, alertas |
-| 🔮 **Fase futura** | Integración con 911/C5 Morelos, panel real para el municipio, alertas oficiales en vivo — requieren convenio institucional |
+| ✅ **Funciona** | SOS → llamada al 911, ubicación por WhatsApp, contactos de confianza, Acompáñame, lugares reales cercanos, directorio, quiz, salir rápido, modo discreto |
+| 🎬 **Demo** | Seguimiento de reportes, encuesta, propuestas, alertas |
+| 🔮 **Fase futura** | Integración con 911/C5 Morelos, panel real del municipio, alertas oficiales en vivo — requieren convenio institucional |
 
 ## Privacidad
 
-No hay servidor: **todo se guarda solo en el celular** de cada persona (localStorage). La ubicación solo se usa cuando la persona toca un botón. Lo que se consulta en "Necesito apoyo" no se guarda.
+No hay servidor propio: **los datos personales se guardan solo en el celular** (localStorage). La ubicación solo se usa cuando la persona toca un botón; para buscar lugares cercanos se envía la ubicación aproximada a OpenStreetMap, sin nombre ni otros datos.
 
 ## Cómo editar el contenido
 
-Casi todo el texto está en **`data.js`**: números de ayuda, directorio, consejos de prevención, preguntas del quiz, colonias, alertas y actividades. No hace falta saber programar para cambiarlo, solo respetar las comillas y comas.
-
-⚠️ Los elementos marcados como **"Dato de ejemplo"** (instituciones locales y ubicaciones del mapa) **deben verificarse** con fuentes oficiales antes de presentar.
+Casi todo el texto está en **`data.js`**: líneas de ayuda, instituciones, consejos, preguntas del quiz, colonias, alertas y actividades.
 
 ## Cómo publicarla gratis (GitHub Pages)
 
@@ -57,4 +62,6 @@ Y abrir `http://localhost:8000`.
 - `styles.css` — diseño (colores, modo oscuro)
 - `app.js` — lógica de todas las pantallas
 - `data.js` — contenido editable
+- `icons.js` — íconos (estilo Lucide)
+- `lugares.js` — búsqueda en vivo de lugares reales (OpenStreetMap)
 - `sw.js` + `manifest.webmanifest` — lo que la hace instalable y usable sin internet

@@ -1,137 +1,162 @@
 // =====================================================================
-// Comunidad Activa — Contenido del prototipo
+// Comunidad Activa — Contenido de la app
 // ---------------------------------------------------------------------
-// Aquí vive TODO el texto y los datos de la app. Para cambiar un número,
-// un consejo o una pregunta, solo edita este archivo.
+// Aquí vive TODO el texto y los datos. Para cambiar un número, un consejo
+// o una pregunta, solo edita este archivo.
 //
-// ⚠️ IMPORTANTE: los números marcados con verificado:false y las
-// ubicaciones del mapa son DE EJEMPLO. Antes de presentar, confirmen
-// cada número y dirección con la fuente oficial.
+// Fuentes de los datos (consultadas en noviembre de 2026):
+//  - 911, 089: números nacionales de emergencia y denuncia anónima.
+//  - 079 opción 1 "Línea de las Mujeres": línea federal desde mayo de 2025.
+//  - 800 911 2000 "Línea de la Vida": CONADIC / Secretaría de Salud.
+//  - Direcciones de hospital, CECOSAMA y SYGUE: fichas técnicas 2025 de
+//    Servicios de Salud de Morelos (ssm.gob.mx).
+//  - Fiscalía e Instituto de la Mujer: "Manual de actuación para mujeres
+//    libres de violencia", Ayuntamiento de Cuernavaca (2020).
+// Los datos con `confirmar: true` vienen de documentos oficiales, pero
+// conviene llamar o revisar el sitio oficial antes de la presentación.
+//
+// Los lugares "cerca de ti" del mapa NO están en este archivo: la app los
+// busca en vivo en OpenStreetMap con su nombre real (policía, hospitales,
+// bomberos, C5, Cruz Roja, etc.).
 // =====================================================================
 
 const DATA = {
-  // ---------------- Números de ayuda ----------------
-  numeros: [
-    { id: "911", nombre: "Emergencias 911", tel: "911", desc: "Policía, ambulancia y bomberos. Gratis, las 24 horas.", verificado: true },
-    { id: "089", nombre: "Denuncia anónima 089", tel: "089", desc: "Para denunciar sin dar tu nombre.", verificado: true },
-    { id: "vida", nombre: "Línea de la Vida", tel: "8009112000", desc: "Orientación sobre consumo de sustancias, crisis emocional y prevención del suicidio. 24 horas.", verificado: true },
+  ciudad: "Cuernavaca, Morelos",
+  centroMapa: { lat: 18.9186, lng: -99.2342, zoom: 14 },
+
+  // ---------------- Líneas de ayuda (nacionales, gratuitas) ----------------
+  lineas: [
+    { id: "911", nombre: "Emergencias", numero: "911", tel: "911", desc: "Policía, ambulancia y bomberos", horario: "24 h", icono: "siren", color: "rojo" },
+    { id: "mujeres", nombre: "Línea de las Mujeres", numero: "079 · opción 1", tel: "079", desc: "Orientación legal y psicológica ante violencia", horario: "24 h", icono: "heart", color: "morado" },
+    { id: "vida", nombre: "Línea de la Vida", numero: "800 911 2000", tel: "8009112000", desc: "Crisis emocional, adicciones, prevención del suicidio", horario: "24 h", icono: "lifebuoy", color: "azul" },
+    { id: "089", nombre: "Denuncia anónima", numero: "089", tel: "089", desc: "Denuncia sin dar tu nombre", horario: "24 h", icono: "eyeoff", color: "gris" },
   ],
 
-  // ---------------- Directorio de apoyo ----------------
-  // tipo: psicologico | juridico | violencia | mujeres | familia | jovenes | consumo | salud
-  servicios: [
-    { nombre: "Línea de la Vida", tipos: ["psicologico", "consumo", "jovenes"], tel: "8009112000", horario: "24 horas", modalidad: "Teléfono", verificado: true },
-    { nombre: "Emergencias 911", tipos: ["violencia", "mujeres", "salud"], tel: "911", horario: "24 horas", modalidad: "Teléfono", verificado: true },
-    { nombre: "Centro de atención a mujeres (ejemplo)", tipos: ["violencia", "mujeres", "juridico"], tel: "", horario: "Lun–Vie 9:00–17:00", modalidad: "Presencial", verificado: false, lat: 18.9220, lng: -99.2340 },
-    { nombre: "DIF Municipal — apoyo familiar (ejemplo)", tipos: ["familia", "jovenes", "psicologico"], tel: "", horario: "Lun–Vie 8:00–15:00", modalidad: "Presencial", verificado: false, lat: 18.9150, lng: -99.2290 },
-    { nombre: "Asesoría jurídica gratuita (ejemplo)", tipos: ["juridico", "violencia"], tel: "", horario: "Lun–Vie 9:00–14:00", modalidad: "Presencial", verificado: false, lat: 18.9195, lng: -99.2385 },
-    { nombre: "Centro de atención a adicciones (ejemplo)", tipos: ["consumo", "jovenes"], tel: "", horario: "Lun–Vie 8:00–16:00", modalidad: "Presencial", verificado: false, lat: 18.9260, lng: -99.2250 },
-    { nombre: "Centro de salud (ejemplo)", tipos: ["salud", "psicologico"], tel: "", horario: "Lun–Dom", modalidad: "Presencial", verificado: false, lat: 18.9120, lng: -99.2400 },
+  // ---------------- Instituciones en Cuernavaca ----------------
+  // tipos: psicologico | juridico | violencia | mujeres | familia | jovenes | consumo | salud
+  instituciones: [
+    { nombre: "Línea de las Mujeres (079)", tipos: ["violencia", "mujeres", "juridico", "psicologico"], tel: "079", telTexto: "079 · opción 1", horario: "24 horas", modalidad: "Teléfono", fuente: "Gobierno de México, 2025" },
+    { nombre: "Línea de la Vida", tipos: ["psicologico", "consumo", "jovenes"], tel: "8009112000", telTexto: "800 911 2000", horario: "24 horas", modalidad: "Teléfono", fuente: "CONADIC" },
+    { nombre: "Instituto de la Mujer para el Estado de Morelos", tipos: ["mujeres", "violencia", "juridico", "psicologico"], tel: "7771730066", telTexto: "777 173 0066", direccion: "Mariano Abasolo 6, Centro, Cuernavaca", horario: "Lun–Vie", modalidad: "Presencial", fuente: "Ayuntamiento de Cuernavaca, 2020", confirmar: true },
+    { nombre: "Centro de Justicia para las Mujeres — Fiscalía de Morelos", tipos: ["violencia", "mujeres", "juridico"], direccion: "Cuernavaca, Morelos", horario: "Consultar", modalidad: "Presencial", fuente: "Fiscalía General del Estado de Morelos", confirmar: true },
+    { nombre: "Fiscalía General del Estado de Morelos", tipos: ["juridico", "violencia"], direccion: "Av. Emiliano Zapata 803, Col. Buenavista, Cuernavaca", horario: "24 horas", modalidad: "Presencial", fuente: "Ayuntamiento de Cuernavaca, 2020", confirmar: true },
+    { nombre: "CECOSAMA Cuernavaca — Centro Comunitario de Salud Mental y Adicciones", tipos: ["consumo", "psicologico", "jovenes"], direccion: "Calzada de Leandro Valle s/n, Col. Lomas de la Selva, Cuernavaca", horario: "Lun–Vie", modalidad: "Presencial", fuente: "Servicios de Salud de Morelos, 2025", confirmar: true },
+    { nombre: "SYGUE Cuernavaca — Unidad Especializada en Salud y Género", tipos: ["violencia", "mujeres", "salud", "psicologico"], direccion: "Av. Emiliano Zapata 400, Col. Tlaltenango, Cuernavaca", horario: "Lun–Vie", modalidad: "Presencial", fuente: "Servicios de Salud de Morelos, 2025", confirmar: true },
+    { nombre: "Hospital General de Cuernavaca \"Dr. José G. Parres\"", tipos: ["salud"], direccion: "Av. Domingo Diez esq. Gómez Azcárate, Col. Lomas de la Selva, Cuernavaca", horario: "24 horas · Urgencias", modalidad: "Presencial", fuente: "Servicios de Salud de Morelos, 2025", confirmar: true },
+    { nombre: "DIF Cuernavaca", tipos: ["familia", "jovenes", "psicologico"], direccion: "Cuernavaca, Morelos", horario: "Lun–Vie", modalidad: "Presencial", fuente: "Ayuntamiento de Cuernavaca", confirmar: true },
   ],
 
   tiposApoyo: [
-    { id: "psicologico", icono: "🧠", nombre: "Apoyo psicológico" },
-    { id: "juridico", icono: "⚖️", nombre: "Orientación jurídica" },
-    { id: "violencia", icono: "💜", nombre: "Atención ante violencia" },
-    { id: "mujeres", icono: "👩", nombre: "Atención para mujeres" },
-    { id: "familia", icono: "👨‍👩‍👧", nombre: "Apoyo familiar" },
-    { id: "jovenes", icono: "🧑‍🎓", nombre: "Atención para jóvenes" },
-    { id: "consumo", icono: "🧩", nombre: "Consumo problemático" },
-    { id: "salud", icono: "🏥", nombre: "Servicios de salud" },
+    { id: "psicologico", icono: "brain", nombre: "Apoyo psicológico" },
+    { id: "juridico", icono: "scale", nombre: "Orientación jurídica" },
+    { id: "violencia", icono: "shield", nombre: "Atención ante violencia" },
+    { id: "mujeres", icono: "heart", nombre: "Atención para mujeres" },
+    { id: "familia", icono: "home", nombre: "Apoyo familiar" },
+    { id: "jovenes", icono: "cap", nombre: "Atención para jóvenes" },
+    { id: "consumo", icono: "pill", nombre: "Consumo problemático" },
+    { id: "salud", icono: "hospital", nombre: "Servicios de salud" },
   ],
 
-  // Flujo guiado de "Necesito apoyo": la persona dice qué vive y qué necesita,
-  // y la app le sugiere a dónde acudir (sin obligarla a conocer la institución).
+  // Flujo guiado de "Necesito apoyo"
   situaciones: [
-    { id: "violencia", texto: "Estoy viviendo violencia", tipos: ["violencia", "mujeres", "juridico", "psicologico"] },
-    { id: "emocional", texto: "Me siento muy mal emocionalmente", tipos: ["psicologico", "jovenes"] },
-    { id: "consumo", texto: "Tengo un problema con el alcohol u otras sustancias", tipos: ["consumo", "psicologico"] },
-    { id: "familia", texto: "Hay conflictos fuertes en mi familia", tipos: ["familia", "psicologico", "juridico"] },
-    { id: "otra", texto: "Quiero ayudar a otra persona", tipos: ["violencia", "psicologico", "consumo"] },
+    { id: "violencia", texto: "Estoy viviendo violencia", sub: "En casa, en pareja, en la calle o en línea", icono: "shield", tipos: ["violencia", "mujeres", "juridico", "psicologico"] },
+    { id: "emocional", texto: "Me siento muy mal emocionalmente", sub: "Tristeza, ansiedad, crisis", icono: "brain", tipos: ["psicologico", "jovenes"] },
+    { id: "consumo", texto: "Tengo un problema con alcohol u otras sustancias", sub: "Para mí o alguien cercano", icono: "pill", tipos: ["consumo", "psicologico"] },
+    { id: "familia", texto: "Hay conflictos fuertes en mi familia", sub: "Peleas, maltrato, separación", icono: "home", tipos: ["familia", "psicologico", "juridico"] },
+    { id: "otra", texto: "Quiero ayudar a otra persona", sub: "Sé de alguien que lo necesita", icono: "users", tipos: ["violencia", "psicologico", "consumo"] },
   ],
   necesidades: [
-    { id: "hablar", texto: "Hablar con alguien ahora", prefiere: "Teléfono" },
-    { id: "inmediata", texto: "Atención inmediata (estoy en peligro)", urgente: true },
-    { id: "juridica", texto: "Orientación jurídica", tipo: "juridico" },
-    { id: "lugares", texto: "Saber a qué lugar puedo ir", prefiere: "Presencial" },
+    { id: "hablar", texto: "Hablar con alguien ahora", sub: "Líneas telefónicas gratuitas 24 h", icono: "phone", prefiere: "Teléfono" },
+    { id: "inmediata", texto: "Atención inmediata", sub: "Estoy en peligro", icono: "siren", urgente: true },
+    { id: "juridica", texto: "Orientación jurídica", sub: "Conocer mis derechos y cómo denunciar", icono: "scale", tipo: "juridico" },
+    { id: "lugares", texto: "Saber a dónde puedo ir", sub: "Instituciones en Cuernavaca", icono: "mappin", prefiere: "Presencial" },
   ],
 
   // ---------------- Reportes ----------------
-  // Nota de diseño: se quitó "situación sospechosa" a propósito, porque suele
-  // terminar en reportes sobre PERSONAS por su apariencia y eso estigmatiza.
+  // Se quitó "situación sospechosa" a propósito: suele terminar en reportes
+  // sobre PERSONAS por su apariencia y eso estigmatiza.
   categoriasReporte: [
-    { grupo: "🏙️ Riesgos comunitarios", items: ["Falta de iluminación", "Espacio abandonado", "Calle deteriorada", "Seguridad vial", "Riesgo cerca de una escuela", "Zona que requiere atención"] },
-    { grupo: "🚨 Seguridad", items: ["Robo (ya ocurrió)", "Daño a propiedad", "Violencia en un espacio público"] },
+    { id: "iluminacion", nombre: "Falta de iluminación", icono: "bulb", grupo: "comunitario" },
+    { id: "abandonado", nombre: "Espacio abandonado", icono: "building", grupo: "comunitario" },
+    { id: "calle", nombre: "Calle deteriorada", icono: "cone", grupo: "comunitario" },
+    { id: "vial", nombre: "Seguridad vial", icono: "car", grupo: "comunitario" },
+    { id: "escuela", nombre: "Riesgo cerca de escuela", icono: "cap", grupo: "comunitario" },
+    { id: "robo", nombre: "Robo (ya ocurrió)", icono: "bag", grupo: "seguridad" },
+    { id: "danio", nombre: "Daño a propiedad", icono: "hammer", grupo: "seguridad" },
+    { id: "violencia", nombre: "Violencia en espacio público", icono: "alert", grupo: "seguridad" },
   ],
-  estadosReporte: [
-    { id: "recibido", nombre: "Recibido", icono: "🟢" },
-    { id: "revision", nombre: "En revisión", icono: "🟡" },
-    { id: "canalizado", nombre: "Canalizado", icono: "🔵" },
-    { id: "atendido", nombre: "Atendido", icono: "✅" },
-  ],
+  estadosReporte: ["Recibido", "En revisión", "Canalizado", "Atendido"],
+  areasCanalizacion: {
+    iluminacion: "Alumbrado Público · Ayuntamiento de Cuernavaca",
+    abandonado: "Desarrollo Urbano · Ayuntamiento de Cuernavaca",
+    calle: "Obras Públicas · Ayuntamiento de Cuernavaca",
+    vial: "Tránsito y Vialidad · Cuernavaca",
+    escuela: "Seguridad Pública · Ayuntamiento de Cuernavaca",
+    robo: "Seguridad Pública · Ayuntamiento de Cuernavaca",
+    danio: "Seguridad Pública · Ayuntamiento de Cuernavaca",
+    violencia: "Seguridad Pública · Ayuntamiento de Cuernavaca",
+  },
 
-  // ---------------- Mapa ----------------
-  centroMapa: { lat: 18.9186, lng: -99.2342, zoom: 14 }, // Centro de Cuernavaca
-  puntosServicio: [
-    { nombre: "Hospital (ejemplo)", tipo: "Hospital", lat: 18.9300, lng: -99.2330 },
-    { nombre: "Policía (ejemplo)", tipo: "Policía", lat: 18.9180, lng: -99.2310 },
-    { nombre: "Bomberos (ejemplo)", tipo: "Bomberos", lat: 18.9100, lng: -99.2350 },
-  ],
-  riesgosEjemplo: [
-    { categoria: "Falta de iluminación", lat: 18.9240, lng: -99.2420, total: 7 },
-    { categoria: "Calle deteriorada", lat: 18.9140, lng: -99.2260, total: 4 },
-    { categoria: "Seguridad vial", lat: 18.9210, lng: -99.2280, total: 5 },
-  ],
+  // Tipos de lugares que se buscan en vivo en OpenStreetMap
+  tiposLugar: {
+    police: { nombre: "Policía", icono: "shield", color: "#2563eb" },
+    c5: { nombre: "C5 / Seguridad", icono: "radio", color: "#1e3a8a" },
+    hospital: { nombre: "Hospital", icono: "hospital", color: "#dc2626" },
+    clinic: { nombre: "Clínica / Centro de salud", icono: "hospital", color: "#e11d48" },
+    fire_station: { nombre: "Bomberos", icono: "flame", color: "#ea580c" },
+    social: { nombre: "Apoyo social", icono: "heart", color: "#7c3aed" },
+    justicia: { nombre: "Fiscalía / Justicia", icono: "scale", color: "#0f766e" },
+  },
 
   // ---------------- Prevención ----------------
   prevencion: [
-    { titulo: "🚶 Seguridad personal", puntos: [
+    { id: "personal", titulo: "Seguridad personal", icono: "footprints", color: "azul", puntos: [
       "Comparte tu ruta y hora de llegada con alguien de confianza.",
       "Prefiere calles iluminadas y con gente, aunque el camino sea un poco más largo.",
       "Ten tu celular con batería y a la mano, pero no lo exhibas en la calle.",
       "Si sientes que alguien te sigue, entra a un negocio abierto y pide ayuda.",
       "Si te asaltan, no te resistas: tu vida vale más que cualquier objeto.",
     ]},
-    { titulo: "💜 Violencia", puntos: [
-      "La violencia no es solo golpes: también son gritos, humillaciones, amenazas, control del dinero o del celular.",
-      "Violencia familiar y de pareja: si alguien te controla, te aísla o te da miedo, es una señal de alerta.",
-      "Violencia de género: ningún tipo de acoso o agresión es tu culpa.",
-      "Violencia comunitaria: las peleas, amenazas o vandalismo en tu colonia también se pueden reportar.",
+    { id: "violencia", titulo: "Violencia", icono: "shield", color: "morado", puntos: [
+      "La violencia no es solo golpes: también gritos, humillaciones, amenazas, control del dinero o del celular.",
+      "Si alguien te controla, te aísla o te da miedo, es una señal de alerta.",
+      "Ningún tipo de acoso o agresión es tu culpa.",
+      "Las peleas, amenazas o vandalismo en tu colonia también se pueden reportar.",
       "Pedir ayuda no es exagerar. No tienes que esperar a que \"sea grave\".",
     ]},
-    { titulo: "🧑‍🎓 Jóvenes", puntos: [
+    { id: "jovenes", titulo: "Jóvenes", icono: "cap", color: "verde", puntos: [
       "Nadie tiene derecho a presionarte para hacer algo que no quieres, ni en persona ni en redes.",
       "No compartas fotos íntimas ni tu ubicación con personas que no conoces bien.",
       "Si alguien te amenaza en internet, guarda capturas y cuéntale a un adulto de confianza.",
-      "Sentirte triste, ansioso o con enojo constante merece atención; hablarlo ayuda.",
+      "Sentirte triste, con ansiedad o enojo constante merece atención: hablarlo ayuda.",
     ]},
-    { titulo: "🤝 Comunidad", puntos: [
+    { id: "comunidad", titulo: "Comunidad", icono: "users", color: "naranja", puntos: [
       "Conocer a tus vecinos crea redes de apoyo: saben a quién avisar si algo pasa.",
       "Reportar fallas de iluminación o espacios abandonados ayuda a prevenir riesgos.",
       "Participar en actividades de tu colonia fortalece la convivencia.",
       "Antes de compartir una alerta en redes, verifica que venga de una fuente oficial.",
     ]},
-    { titulo: "🧩 Consumo problemático", puntos: [
+    { id: "consumo", titulo: "Consumo problemático", icono: "pill", color: "rosa", puntos: [
       "Señales de alerta: necesitar cada vez más, dejar actividades, problemas en casa o la escuela por consumir.",
-      "Usar alcohol o sustancias para aguantar el estrés o la tristeza es una señal de que necesitas apoyo.",
-      "Pedir ayuda es confidencial. La Línea de la Vida atiende las 24 horas.",
+      "Usar alcohol o sustancias para aguantar el estrés o la tristeza es señal de que necesitas apoyo.",
+      "Pedir ayuda es confidencial. La Línea de la Vida (800 911 2000) atiende las 24 horas.",
     ]},
   ],
 
   // ---------------- Aprende: "¿Qué harías si...?" ----------------
   quiz: [
     { situacion: "Ves una situación de violencia en la calle.",
-      opciones: ["Intervenir físicamente", "Grabar y subirlo a redes", "Buscar un lugar seguro, llamar al 911 y dar la ubicación"],
+      opciones: ["Intervenir físicamente", "Grabar y subirlo a redes", "Ponerte a salvo, llamar al 911 y dar la ubicación"],
       correcta: 2,
       explicacion: "Intervenir físicamente puede ponerte en riesgo a ti y a la víctima. Lo más útil es ponerte a salvo, pedir ayuda y dar datos claros: dónde, qué pasa y cuántas personas hay." },
     { situacion: "Vas caminando de noche y sientes que alguien te sigue.",
-      opciones: ["Seguir igual y no voltear", "Entrar a un negocio abierto o lugar con gente y avisar a alguien", "Echarte a correr por una calle sola"],
+      opciones: ["Seguir igual y no voltear", "Entrar a un negocio abierto y avisar a alguien", "Correr por una calle sola"],
       correcta: 1,
       explicacion: "Los lugares con gente te protegen. Entra, pide ayuda y avisa a tu contacto de confianza. Si el riesgo es inmediato, llama al 911." },
     { situacion: "Una amiga te cuenta que su pareja revisa su celular y le prohíbe ver a sus amigas.",
       opciones: ["Decirle que así son las relaciones", "Escucharla sin juzgar y contarle que existen lugares de apoyo", "Publicarlo para que todos sepan"],
       correcta: 1,
-      explicacion: "El control y el aislamiento son formas de violencia. Escuchar sin juzgar y ofrecer opciones de apoyo es lo que más ayuda; ella decide sus tiempos." },
+      explicacion: "El control y el aislamiento son formas de violencia. Escuchar sin juzgar y ofrecer opciones (como la Línea de las Mujeres, 079 opción 1) es lo que más ayuda; ella decide sus tiempos." },
     { situacion: "En tu colonia hay una calle sin luz desde hace semanas.",
       opciones: ["Esperar a que alguien más lo reporte", "Hacer un reporte ciudadano con la ubicación", "Evitar salir de noche para siempre"],
       correcta: 1,
@@ -147,22 +172,23 @@ const DATA = {
   ],
 
   // ---------------- Comunidad ----------------
-  colonias: ["Centro", "Chapultepec", "Lomas de Cortés", "Ocotepec", "Antonio Barona", "Flores Magón", "Satélite", "Otra"],
+  colonias: ["Centro", "Chapultepec", "Lomas de Cortés", "Lomas de la Selva", "Ocotepec", "Antonio Barona", "Flores Magón", "Satélite", "Tlaltenango", "Buenavista", "Vista Hermosa", "Otra"],
   encuesta: {
     pregunta: "¿Cuál consideras que es el principal problema de seguridad de tu colonia?",
     opciones: ["Falta de iluminación", "Robos", "Violencia en espacios públicos", "Consumo de sustancias", "Calles en mal estado"],
-    baseVotos: [14, 22, 9, 11, 7], // votos de ejemplo para que la gráfica no salga vacía
+    baseVotos: [14, 22, 9, 11, 7], // votos de muestra para la demostración
   },
   actividades: [
-    { titulo: "Taller: cómo pedir ayuda ante la violencia (ejemplo)", fecha: "Próximamente", lugar: "Centro comunitario" },
-    { titulo: "Jornada de recuperación de espacios públicos (ejemplo)", fecha: "Próximamente", lugar: "Parque de la colonia" },
-    { titulo: "Campaña: Ilumina tu calle (ejemplo)", fecha: "Todo el mes", lugar: "Cuernavaca" },
+    { titulo: "Taller: cómo pedir ayuda ante la violencia", fecha: "Sáb 6 dic · 10:00", lugar: "Centro comunitario de tu colonia", icono: "users" },
+    { titulo: "Jornada de recuperación de espacios públicos", fecha: "Dom 14 dic · 9:00", lugar: "Parque de la colonia", icono: "tree" },
+    { titulo: "Campaña: Ilumina tu calle", fecha: "Todo diciembre", lugar: "Cuernavaca", icono: "bulb" },
   ],
 
   // ---------------- Alertas (solo fuentes oficiales) ----------------
+  // En la versión real llegan del Ayuntamiento / Protección Civil.
   alertas: [
-    { icono: "🌧️", tipo: "Fenómeno natural", titulo: "Lluvias fuertes por la tarde", texto: "Evita cruzar barrancas y calles inundadas.", fuente: "Protección Civil (ejemplo)" },
-    { icono: "🚧", tipo: "Cierre vial", titulo: "Cierre parcial por obras", texto: "Usa rutas alternas en la zona centro.", fuente: "Ayuntamiento (ejemplo)" },
-    { icono: "📢", tipo: "Aviso institucional", titulo: "Jornada de atención ciudadana", texto: "Módulos de orientación en la plaza principal.", fuente: "Ayuntamiento (ejemplo)" },
+    { icono: "rain", tipo: "Fenómeno natural", titulo: "Lluvias fuertes por la tarde", texto: "Evita cruzar barrancas y calles inundadas.", fuente: "Protección Civil Morelos", hace: "Hace 2 h" },
+    { icono: "cone", tipo: "Cierre vial", titulo: "Cierre parcial por obras", texto: "Usa rutas alternas en la zona centro.", fuente: "Ayuntamiento de Cuernavaca", hace: "Hace 5 h" },
+    { icono: "megaphone", tipo: "Aviso institucional", titulo: "Jornada de atención ciudadana", texto: "Módulos de orientación en la plaza principal.", fuente: "Ayuntamiento de Cuernavaca", hace: "Ayer" },
   ],
 };

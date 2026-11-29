@@ -4,39 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Comunidad Activa</title>
-  <meta name="description" content="Prototipo de plataforma para la prevención y atención de situaciones de riesgo en Cuernavaca.">
-  <meta name="theme-color" content="#5b3cc4">
+  <meta name="description" content="Prevención, atención y participación comunitaria en Cuernavaca.">
+  <meta name="theme-color" content="#3b1fb8">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Comunidad Activa">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <a href="#/" class="brand" aria-label="Inicio">
-      <img src="icons/icon.svg" alt="" width="32" height="32">
-      <span>Comunidad Activa</span>
-    </a>
-    <button id="salida-rapida" class="btn-salida" title="Sale de la app de inmediato hacia una página neutral">✕ Salir rápido</button>
-  </header>
+  <div id="splash" aria-hidden="true">
+    <img src="icons/icon.svg" alt="" width="88" height="88">
+    <strong>Comunidad Activa</strong>
+    <span>Cuernavaca</span>
+  </div>
 
   <main id="app" tabindex="-1"></main>
 
-  <nav class="bottomnav" aria-label="Secciones">
-    <a href="#/mapa"><span>🗺️</span>Mapa</a>
-    <a href="#/comunidad"><span>🤝</span>Comunidad</a>
-    <a href="#/alertas"><span>🚨</span>Alertas</a>
-    <a href="#/mis-reportes"><span>🔄</span>Reportes</a>
-    <a href="#/perfil"><span>👤</span>Perfil</a>
+  <nav class="tabbar" id="tabbar" aria-label="Navegación principal">
+    <a href="#/" data-tab=""><span class="ti" data-icon="home"></span>Inicio</a>
+    <a href="#/mapa" data-tab="mapa"><span class="ti" data-icon="map"></span>Mapa</a>
+    <a href="#/emergencia" class="tab-sos" aria-label="SOS Emergencia"><span>SOS</span></a>
+    <a href="#/comunidad" data-tab="comunidad"><span class="ti" data-icon="users"></span>Comunidad</a>
+    <a href="#/perfil" data-tab="perfil"><span class="ti" data-icon="user"></span>Perfil</a>
   </nav>
 
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="icons.js"></script>
   <script src="data.js"></script>
+  <script src="lugares.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
