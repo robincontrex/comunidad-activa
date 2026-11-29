@@ -93,8 +93,24 @@ const LUGARES = (() => {
     return null;
   }
 
+  // Une listas evitando duplicados: mismo tipo a menos de 150 m o mismo nombre
+  function unirCerca(principal, extra) {
+    const r = [...principal];
+    const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+    (extra || []).forEach(x => {
+      const dup = r.some(y => y.tipo === x.tipo && (norm(y.nombre) === norm(x.nombre) || distM(y, x) < 150));
+      if (!dup) r.push(x);
+    });
+    return r;
+  }
+  function distM(a, b) {
+    const R = 6371000, k = Math.PI / 180, dLa = (b.lat - a.lat) * k, dLo = (b.lng - a.lng) * k;
+    const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * k) * Math.cos(b.lat * k) * Math.sin(dLo / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
   const base = () => (typeof LUGARES_BASE !== "undefined" ? LUGARES_BASE : []);
   const enGoogleMaps = (texto, lat, lng) => `https://www.google.com/maps/search/${encodeURIComponent(texto)}/@${lat},${lng},14z`;
 
-  return { base, vivo, unir, enGoogleMaps };
+  return { base, vivo, unir, unirCerca, enGoogleMaps };
 })();

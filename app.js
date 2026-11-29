@@ -687,13 +687,17 @@ async function buscarLugares() {
     if (!aprox) L.marker([yo.lat, yo.lng], { icon: L.divIcon({ className: "", html: '<div class="pin-yo"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(capaLugares).bindPopup("Estás aquí");
   }
   pintarLugares();
-  const pie = extra => `<p class="t3" style="margin:12px 0 4px">${icon("check", "s")} ${mapaEstado.lugares.filter(l => l.d <= 10).length} lugares reales a menos de 10 km ${aprox ? "del centro de Cuernavaca (activa tu ubicación para ordenar por cercanía)" : "de ti"} · Datos: OpenStreetMap${extra}</p>`;
+  const fuentes = () => "OpenStreetMap" + (mapaEstado.lugares.some(l => l.fuente === "google") ? " y Google" : "");
+  const pie = extra => `<p class="t3" style="margin:12px 0 4px">${icon("check", "s")} ${mapaEstado.lugares.filter(l => l.d <= 10).length} lugares reales a menos de 10 km ${aprox ? "del centro de Cuernavaca (activa tu ubicación para ordenar por cercanía)" : "de ti"} · Datos: ${fuentes()}${extra}</p>`;
   est.innerHTML = pie(" · actualizando…");
-  // 3) Actualización en vivo (si los servidores responden)
-  const vivos = await LUGARES.vivo(yo.lat, yo.lng);
+  // 3) Actualización en vivo: Google (si hay clave) y OpenStreetMap
+  const [g, vivos] = await Promise.all([GOOGLE.lugares(yo.lat, yo.lng).catch(() => null), LUGARES.vivo(yo.lat, yo.lng)]);
   if (!document.getElementById("mp-estado")) return;
-  if (vivos) { ponerLugares(LUGARES.unir(LUGARES.base(), vivos), yo); pintarLugares(); }
-  est.innerHTML = pie(vivos ? " · actualizado en vivo" : "");
+  let todos = LUGARES.base();
+  if (vivos) todos = LUGARES.unirCerca(todos, vivos);
+  if (g) todos = LUGARES.unirCerca(todos, g);
+  ponerLugares(todos, yo); pintarLugares();
+  est.innerHTML = pie(vivos || g ? " · actualizado en vivo" : "");
 }
 function pintarLugares() {
   const lista = document.getElementById("mp-lista");
@@ -712,7 +716,7 @@ function pintarLugares() {
   if (f === "hospital" || f === "clinic") ls = [...ls].sort((a, b) => (DATA.accesoSalud[a.acceso]?.orden ?? 9) - (DATA.accesoSalud[b.acceso]?.orden ?? 9) || a.d - b.d);
   ls.forEach(l => {
     const t = DATA.tiposLugar[l.tipo];
-    if (mapa) L.marker([l.lat, l.lng], { icon: pinIcon(t.color, l.sub === "Centro de mando C5" ? "radio" : t.icono), lugar: true }).addTo(capaLugares)
+    if (mapa && l.fuente !== "google") L.marker([l.lat, l.lng], { icon: pinIcon(t.color, l.sub === "Centro de mando C5" ? "radio" : t.icono), lugar: true }).addTo(capaLugares)
       .bindPopup(`<b>${esc(l.nombre)}</b><br>${esc(l.sub || t.nombre)} · ${fmtDist(l.d)}${l.acceso ? "<br>" + DATA.accesoSalud[l.acceso].texto + (l.inst ? " " + l.inst : "") : ""}<br><a href="${rutaA(l.lat, l.lng)}" target="_blank" rel="noopener">Cómo llegar</a>`);
   });
   if (!mapaEstado.lugares.length) { lista.innerHTML = ""; return; }
@@ -727,8 +731,8 @@ function pintarLugares() {
     return `<div class="card">
       <div class="fila" style="align-items:flex-start"><span class="tile" style="background:${t.color}1a;color:${t.color}">${icon(l.sub === "Centro de mando C5" ? "radio" : t.icono)}</span>
         <div class="cuerpo"><h3>${esc(l.nombre)}</h3><p>${esc(l.sub || t.nombre)} · <b>${fmtDist(l.d)}</b>${l.urgencias ? " · Urgencias" : ""}</p>${l.direccion ? `<p>${esc(l.direccion)}</p>` : ""}
-        ${a ? `<p style="margin-top:6px"><span class="chip ${a.color}">${a.texto}${l.inst ? " " + l.inst : ""}</span></p>` : ""}</div></div>
-      <div class="btns">${l.tel ? `<a class="btn chico" href="${telLink(l.tel)}">${icon("phone", "s")}Llamar</a>` : ""}<a class="btn sec chico" target="_blank" rel="noopener" href="${rutaA(l.lat, l.lng)}">${icon("navigation", "s")}Cómo llegar</a></div>
+        ${a || l.fuente === "google" ? `<p style="margin-top:6px">${a ? `<span class="chip ${a.color}">${a.texto}${l.inst ? " " + l.inst : ""}</span> ` : ""}${l.fuente === "google" ? `<span class="chip gri">Google</span>` : ""}</p>` : ""}</div></div>
+      <div class="btns">${l.tel ? `<a class="btn chico" href="${telLink(l.tel)}">${icon("phone", "s")}Llamar</a>` : ""}<a class="btn sec chico" target="_blank" rel="noopener" href="${l.url || rutaA(l.lat, l.lng)}">${icon("navigation", "s")}${l.url ? "Ver en Google Maps" : "Cómo llegar"}</a></div>
     </div>`;
   }).join("") + extra;
 }
@@ -866,17 +870,19 @@ V["comunidad"] = () => {
   </div>`;
 };
 V["comunidad"].despues = async () => {
-  let filtro = "todos", yo = store.get("ultimaUbic", null) || DATA.centroMapa;
+  let filtro = "todos", yo = store.get("ultimaUbic", null) || DATA.centroMapa, espacios = ESPACIOS_COMUNIDAD;
   const pintar = () => {
     const el = document.getElementById("espacios"); if (!el) return;
-    const ls = ESPACIOS_COMUNIDAD.filter(e => filtro === "todos" || e.tipo === filtro).map(e => ({ ...e, d: distKm(yo, e) })).sort((a, b) => a.d - b.d).slice(0, 6);
+    const ls = espacios.filter(e => filtro === "todos" || e.tipo === filtro).map(e => ({ ...e, d: distKm(yo, e) })).sort((a, b) => a.d - b.d).slice(0, 6);
     el.innerHTML = ls.map(e => { const t = DATA.tiposEspacio[e.tipo]; return `<div class="card"><div class="fila" style="align-items:flex-start"><span class="tile c-ver">${icon(t.icono)}</span>
-      <div class="cuerpo"><h3>${esc(e.nombre)}</h3><p>${t.nombre} · <b>${fmtDist(e.d)}</b></p>${e.direccion ? `<p>${esc(e.direccion)}</p>` : ""}</div></div>
-      <div class="btns">${e.tel ? `<a class="btn chico" href="${telLink(e.tel)}">${icon("phone", "s")}Preguntar actividades</a>` : ""}<a class="btn sec chico" target="_blank" rel="noopener" href="${rutaA(e.lat, e.lng)}">${icon("navigation", "s")}Cómo llegar</a></div></div>`; }).join("");
+      <div class="cuerpo"><h3>${esc(e.nombre)}</h3><p>${t.nombre} · <b>${fmtDist(e.d)}</b>${e.fuente === "google" ? ` · <span class="chip gri">Google</span>` : ""}</p>${e.direccion ? `<p>${esc(e.direccion)}</p>` : ""}</div></div>
+      <div class="btns">${e.tel ? `<a class="btn chico" href="${telLink(e.tel)}">${icon("phone", "s")}Preguntar actividades</a>` : ""}<a class="btn sec chico" target="_blank" rel="noopener" href="${e.url || rutaA(e.lat, e.lng)}">${icon("navigation", "s")}${e.url ? "Ver en Google Maps" : "Cómo llegar"}</a></div></div>`; }).join("");
   };
   $app.querySelectorAll("[data-es]").forEach(b => b.onclick = () => { filtro = b.dataset.es; $app.querySelectorAll("[data-es]").forEach(x => x.classList.toggle("on", x === b)); pintar(); });
   pintar();
-  ubicacion().then(u => { if (u) { yo = u; pintar(); } });
+  const u = await ubicacion(); if (u) { yo = u; pintar(); }
+  const g = await GOOGLE.espacios(yo.lat, yo.lng).catch(() => null);
+  if (g) { espacios = LUGARES.unirCerca(ESPACIOS_COMUNIDAD, g); pintar(); }
   document.getElementById("cm-col").onchange = e => { store.set("perfil", { ...perfil(), colonia: e.target.value }); render(); };
   $app.querySelectorAll("[data-voto]").forEach(b => b.onclick = () => { store.set("voto", +b.dataset.voto); toast("¡Gracias por participar!"); render(); });
   document.getElementById("cm-env").onclick = () => {

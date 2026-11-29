@@ -26,6 +26,18 @@ Además: **bienvenida** la primera vez, botón **Salir** (salida rápida a una p
 - **Líneas nacionales:** 911, 089, Línea de las Mujeres (079 opción 1) y Línea de la Vida (800 911 2000).
 - **Instituciones de Cuernavaca:** nombres y direcciones de documentos oficiales. Las marcadas **"Confirmar datos"** deben verificarse antes de presentar.
 
+## Lugares de Google (opcional)
+
+Con una clave de **Places API (New)** en `google-config.js`, las listas "Cerca de ti" y los espacios de "Comunidad" se completan con los lugares de Google. Sin clave se usa solo OpenStreetMap.
+
+1. <https://console.cloud.google.com> → crea un proyecto y activa la facturación (Google pide tarjeta aunque el uso escolar queda dentro del nivel gratuito).
+2. **APIs y servicios → Biblioteca →** activa **Places API (New)**.
+3. **Credenciales → Crear credenciales → Clave de API.** Restríngela: *Sitios web* `https://robincontrex.github.io/*` y *API* solo "Places API (New)".
+4. **Places API (New) → Cuotas:** pon un límite diario bajo (p. ej. 150 solicitudes) para que nunca haya cobro.
+5. Pega la clave en `google-config.js`.
+
+Por las condiciones de Google, sus lugares aparecen en la lista con la etiqueta "Google" y el botón "Ver en Google Maps"; los pines del mapa son de OpenStreetMap.
+
 ## Cuentas con correo y contraseña (Firebase, gratis)
 
 La app puede pedir correo y contraseña y **enviar correos reales** (verificación de cuenta y recuperar contraseña). Para activarlo:
@@ -92,6 +104,7 @@ Y abrir `http://localhost:8000`.
 - `icons.js` — íconos (estilo Lucide)
 - `lugares-base.js` — lugares reales de Cuernavaca (OpenStreetMap)
 - `lugares.js` — actualización en vivo de lugares
+- `google.js` + `google-config.js` — lugares de Google (opcional)
 - `avisos.js` — clima, lluvia y sismos en vivo
 - `idiomas.js` — textos por idioma
 - `accesibilidad.js` — letra grande, contraste y modo voz
