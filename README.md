@@ -56,7 +56,7 @@ Mientras `FIREBASE_CONFIG` sea `null`, la app funciona sin cuentas (modo demostr
 
 - **Letra grande / muy grande** y **alto contraste** para baja visión (Perfil → Accesibilidad).
 - **Modo voz** para personas ciegas: la app lee cada pantalla en voz alta (voz del propio celular). Un toque = escuchar, dos toques = activar. También funciona con VoiceOver y TalkBack.
-- **Idiomas:** español, náhuatl, mixteco (tu'un savi) y tlapaneco (me'phaa). Las traducciones están en `idiomas.js` y deben hacerlas personas hablantes; mientras falten, se muestra el español.
+- **Idiomas (fase futura):** la app ya está preparada para traducirse a náhuatl, mixteco y tlapaneco (`idiomas.js`), pero el selector está oculto hasta tener traducciones hechas por personas hablantes.
 
 ## Botón SOS y llamada
 

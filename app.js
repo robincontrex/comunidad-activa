@@ -990,14 +990,6 @@ V["perfil"] = () => {
     ${ACCESIBLE.soportaVoz ? `<button class="btn sec bloque" id="pf-probar" style="margin-bottom:12px">${icon("megaphone", "s")}Probar voz / leer esta pantalla</button>` : aviso("nar", "info", "Tu navegador no tiene voz. Usa el lector de pantalla de tu celular.")}
     ${aviso("info", "info", "Si usas <b>VoiceOver</b> (iPhone) o <b>TalkBack</b> (Android), la app también funciona con ellos. Actívalos en Configuración → Accesibilidad.")}
 
-    <h2>Idioma</h2>
-    <div class="card">
-      <label class="et" for="pf-idioma" style="margin-top:0">Idioma de la app</label>
-      <select id="pf-idioma">${IDIOMAS.map(l => `<option value="${l.id}" ${pr.idioma === l.id ? "selected" : ""}>${l.nombre}${l.nativo !== l.nombre ? " · " + l.nativo : ""}</option>`).join("")}</select>
-      ${traduccionCompleta(pr.idioma) ? "" : `<div style="margin-top:12px">${aviso("nar", "users", `La traducción a <b>${IDIOMAS.find(l => l.id === pr.idioma).nombre}</b> está en preparación con personas hablantes. Mientras tanto verás las frases que falten en español.`)}</div>`}
-      <p class="t3" style="margin:8px 0 0">Lenguas indígenas más habladas en Morelos.</p>
-    </div>
-
     <h2>Privacidad y seguridad</h2>
     <div class="lista">
       <div class="item"><span class="tile c-mor">${icon("eyeoff")}</span><span class="cuerpo"><b>Modo discreto</b><small>Las pantallas no quedan en el historial del botón “atrás”</small></span><label class="switch"><input type="checkbox" id="pf-d" ${pr.discreto ? "checked" : ""}><span></span></label></div>
@@ -1025,7 +1017,6 @@ V["perfil"].despues = () => {
   const pv = document.getElementById("pf-voz");
   pv.onchange = e => { store.set("prefs", { ...prefs(), voz: e.target.checked }); ACCESIBLE.aplicar(prefs()); if (e.target.checked) ACCESIBLE.hablar("Modo voz activado. Toca una vez cualquier botón para escuchar qué es, y dos veces para activarlo."); };
   const pp = document.getElementById("pf-probar"); if (pp) pp.onclick = () => ACCESIBLE.leerPantalla();
-  document.getElementById("pf-idioma").onchange = e => { store.set("prefs", { ...prefs(), idioma: e.target.value }); render(); };
   document.getElementById("pf-d").onchange = e => { store.set("prefs", { ...prefs(), discreto: e.target.checked }); toast(e.target.checked ? "Modo discreto activado" : "Modo discreto desactivado"); };
   document.getElementById("pf-onb").onclick = () => { onbPaso = 0; store.set("intro", false); location.hash = "#/bienvenida"; };
   document.getElementById("pf-foto").onchange = e => { const f = e.target.files[0]; if (f) leerFoto(f, 256, d => { store.set("foto", d) ? toast("Foto actualizada") : toast("No se pudo guardar la foto"); render(); }); };
