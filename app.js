@@ -192,7 +192,7 @@ V["bienvenida"].despues = () => {
 };
 
 // ---------------- Cuenta (correo y contraseña) ----------------
-let cuentaModo = "entrar";
+let cuentaModo = store.get("tuvoCuenta", false) ? "entrar" : "registro";
 V["cuenta"] = () => {
   if (!AUTH.activo) return `${appbar("Cuenta", "#/perfil")}<div class="cont">
     ${aviso("nar", "info", "Las cuentas con correo y contraseña aún no están configuradas. Falta pegar la configuración de Firebase en <b>firebase-config.js</b> (ver README).")}
@@ -250,6 +250,7 @@ V["cuenta"].despues = () => {
     if (cuentaModo === "registro" && p !== document.getElementById("cu-pass2").value) { err.textContent = "Las contraseñas no coinciden."; return; }
     btn.disabled = true; btn.innerHTML = '<span class="spinner" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></span>';
     try {
+      store.set("tuvoCuenta", true);
       if (cuentaModo === "registro") { await AUTH.registrar(m, p); toast("Cuenta creada. Revisa tu correo."); render(); }
       else { await AUTH.entrar(m, p); if (AUTH.user.emailVerified) ir(); else render(); }
     } catch (x) { err.textContent = AUTH.msg(x); btn.disabled = false; btn.textContent = cuentaModo === "registro" ? "Crear cuenta" : "Entrar"; }

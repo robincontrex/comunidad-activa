@@ -10,7 +10,14 @@
 // Mientras esté en null, la app funciona sin cuentas (modo demostración).
 // =====================================================================
 
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAqqUKQgor9k4pLKwALnfjwxF2JdP7--E0",
+  authDomain: "comunidad-activa-40d93.firebaseapp.com",
+  projectId: "comunidad-activa-40d93",
+  storageBucket: "comunidad-activa-40d93.firebasestorage.app",
+  messagingSenderId: "288852749318",
+  appId: "1:288852749318:web:a25766f9656a648014e787",
+};
 /* Ejemplo:
 const FIREBASE_CONFIG = {
   apiKey: "AIza...",
