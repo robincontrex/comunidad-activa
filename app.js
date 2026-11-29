@@ -985,7 +985,7 @@ V["perfil"] = () => {
     </div>
     <div class="lista">
       <div class="item"><span class="tile c-p">${icon("sparkles")}</span><span class="cuerpo"><b>Alto contraste</b><small>Textos más oscuros y bordes más marcados</small></span><label class="switch"><input type="checkbox" id="pf-con" ${pr.contraste ? "checked" : ""} aria-label="Alto contraste"><span></span></label></div>
-      <div class="item"><span class="tile c-p">${icon("megaphone")}</span><span class="cuerpo"><b>Modo voz</b><small>La app lee en voz alta. Un toque para escuchar, dos toques para activar</small></span><label class="switch"><input type="checkbox" id="pf-voz" ${pr.voz ? "checked" : ""} ${ACCESIBLE.soportaVoz ? "" : "disabled"} aria-label="Modo voz"><span></span></label></div>
+      <div class="item"><span class="tile c-p">${icon("megaphone")}</span><span class="cuerpo"><b>Modo voz</b><small>La app lee en voz alta. Un toque para escuchar, dos toques para activar</small></span><label class="switch" data-directo><input type="checkbox" id="pf-voz" ${pr.voz ? "checked" : ""} ${ACCESIBLE.soportaVoz ? "" : "disabled"} aria-label="Modo voz"><span></span></label></div>
     </div>
     ${ACCESIBLE.soportaVoz ? `<button class="btn sec bloque" id="pf-probar" style="margin-bottom:12px">${icon("megaphone", "s")}Probar voz / leer esta pantalla</button>` : aviso("nar", "info", "Tu navegador no tiene voz. Usa el lector de pantalla de tu celular.")}
     ${aviso("info", "info", "Si usas <b>VoiceOver</b> (iPhone) o <b>TalkBack</b> (Android), la app también funciona con ellos. Actívalos en Configuración → Accesibilidad.")}

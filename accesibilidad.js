@@ -45,12 +45,15 @@ const ACCESIBLE = (() => {
   }
 
   // 1er toque: lee; 2º toque en el mismo elemento: activa
+  let pasoHasta = 0;
   document.addEventListener("click", e => {
     if (!activo()) return;
+    const ahora = Date.now();
+    if (ahora < pasoHasta) return; // clics internos que genera el 2º toque (p. ej. label → interruptor)
+    if (e.target.closest("[data-directo]")) return; // botones que siempre funcionan con un toque
     const el = e.target.closest("a, button, .item, input, select, label, summary");
     if (!el || el.closest(".sos-btn")) return;
-    const ahora = Date.now();
-    if (el === ultimo && ahora - ultimoT < 2500) { ultimo = null; return; } // dejar pasar la acción
+    if (el === ultimo && ahora - ultimoT < 2500) { ultimo = null; pasoHasta = ahora + 400; return; } // dejar pasar la acción
     if (["INPUT", "SELECT"].includes(el.tagName) && el.type !== "checkbox") { hablar(textoDe(el)); return; }
     e.preventDefault(); e.stopImmediatePropagation();
     ultimo = el; ultimoT = ahora;
@@ -64,6 +67,20 @@ const ACCESIBLE = (() => {
     r.style.fontSize = { normal: "100%", grande: "118%", muygrande: "136%" }[p.letra || "normal"];
     r.toggleAttribute("data-contraste", !!p.contraste);
     if (!p.voz) callar();
+    // Botón fijo para apagar la voz con un solo toque
+    let pill = document.getElementById("voz-pill");
+    if (p.voz && !pill) {
+      pill = document.createElement("button");
+      pill.id = "voz-pill"; pill.dataset.directo = "1";
+      pill.setAttribute("aria-label", "Voz activa. Toca para desactivar el modo voz");
+      pill.innerHTML = (typeof icon === "function" ? icon("megaphone", "s") : "") + "Voz activa · Desactivar";
+      pill.onclick = () => {
+        try { const pr = JSON.parse(localStorage.getItem("ca.prefs") || "{}"); pr.voz = false; localStorage.setItem("ca.prefs", JSON.stringify(pr)); } catch {}
+        callar(); pill.remove();
+        if (typeof render === "function") render();
+      };
+      document.body.appendChild(pill);
+    } else if (!p.voz && pill) pill.remove();
   }
 
   return { hablar, callar, leerPantalla, aplicar, soportaVoz, activo };

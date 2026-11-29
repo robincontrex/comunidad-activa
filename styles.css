@@ -390,3 +390,10 @@ body.sin-nav .tabbar { display: none; }
 :root[data-contraste] { --tinta-2: var(--tinta); --tinta-3: var(--tinta); --borde: #6b6785; }
 @media (prefers-color-scheme: dark) { :root[data-contraste]:not([data-theme="light"]) { --borde: #9a95b8; } }
 :root[data-contraste] .btn.sec { outline: 2px solid var(--p); }
+
+/* Botón fijo para desactivar el modo voz */
+#voz-pill {
+  position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top)); z-index: 5500;
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; border: 0;
+  background: var(--tinta); color: var(--sup); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25);
+}
