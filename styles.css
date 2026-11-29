@@ -183,7 +183,7 @@ main { max-width: 560px; margin: 0 auto; outline: none; }
 }
 .item + .item { border-top: 1px solid var(--borde); }
 .item .cuerpo { flex: 1; min-width: 0; }
-.item .cuerpo b { display: block; font-weight: 700; }
+.item .cuerpo > b { display: block; font-weight: 700; }
 .item .cuerpo small { display: block; color: var(--tinta-2); font-size: .83rem; line-height: 1.35; margin-top: 1px; }
 .item .flecha { color: var(--tinta-3); }
 .item:active { background: var(--fondo); }
@@ -378,3 +378,10 @@ body.sin-nav .tabbar { display: none; }
 .sep { height: 1px; background: var(--borde); margin: 14px 0; }
 .mini-mapa { height: 140px; border-radius: 14px; margin-top: 10px; border: 1px solid var(--borde); }
 @media (min-width: 560px) { .tabbar { max-width: 560px; margin: 0 auto; border-radius: 24px 24px 0 0; border: 1px solid var(--borde); } }
+
+/* Mapa en modo oscuro: invierte los mosaicos de OpenStreetMap */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9); }
+}
+:root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9); }
+.card.grad .cuerpo p, .card.grad .fila .cuerpo p { color: rgba(255,255,255,.85); }

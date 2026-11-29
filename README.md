@@ -19,17 +19,36 @@ Además: **bienvenida** la primera vez, botón **Salir** (salida rápida a una p
 
 ## Datos reales
 
-- **Lugares cerca de ti:** la app consulta en vivo **OpenStreetMap** y muestra policía, C5, hospitales, clínicas, bomberos, Cruz Roja, Fiscalía, DIF, etc. **con su nombre real** y la distancia. Si OpenStreetMap no responde, ofrece buscarlos en Google Maps.
+- **Mapa "Cerca de ti":** 47 lugares reales de Cuernavaca descargados de OpenStreetMap (`lugares-base.js`): **C5 Morelos**, Centro de Justicia para las Mujeres, Fiscalía, DIF Cuernavaca, Cruz Roja, Hospital Parres, IMSS, ISSSTE, bomberos y policía, con su nombre real y distancia. Funcionan al instante y sin internet; si hay conexión, la app intenta actualizarlos en vivo.
+- **Avisos en vivo:** clima y probabilidad de lluvia por hora (Open-Meteo), sismos recientes en 400 km (USGS) y enlaces al tráfico en vivo de Google Maps y Waze. Las alertas de lluvia, tormenta, calor o sismo se generan solas a partir de esos datos.
 - **Líneas nacionales:** 911, 089, Línea de las Mujeres (079 opción 1) y Línea de la Vida (800 911 2000).
-- **Instituciones de Cuernavaca:** nombres y direcciones de documentos oficiales (Servicios de Salud de Morelos 2025, Ayuntamiento de Cuernavaca). Las marcadas como **"Confirmar datos"** deben verificarse antes de presentar.
-- **Demostración:** los avisos de Alertas, las actividades y los votos base de la encuesta son de muestra; el avance de los reportes se simula con el botón "Simular respuesta".
+- **Instituciones de Cuernavaca:** nombres y direcciones de documentos oficiales. Las marcadas **"Confirmar datos"** deben verificarse antes de presentar.
+
+## Cuentas con correo y contraseña (Firebase, gratis)
+
+La app puede pedir correo y contraseña y **enviar correos reales** (verificación de cuenta y recuperar contraseña). Para activarlo:
+
+1. Entra a <https://console.firebase.google.com> con una cuenta de Google y crea un proyecto (sin Google Analytics).
+2. **Authentication → Comenzar → Método de acceso →** activa **Correo electrónico/contraseña**.
+3. **Authentication → Configuración → Dominios autorizados →** agrega `robincontrex.github.io`.
+4. **Configuración del proyecto (engrane) → Tus apps →** ícono `</>` (Web), registra la app y copia el bloque `firebaseConfig`.
+5. Pega esos valores en **`firebase-config.js`** en lugar de `null`.
+
+Opcional: en **Authentication → Plantillas** puedes cambiar el idioma y el texto del correo.
+
+Mientras `FIREBASE_CONFIG` sea `null`, la app funciona sin cuentas (modo demostración).
+
+## Botón SOS y llamada
+
+- El SOS se activa **manteniendo presionado** el botón 1.5 s; luego hay 5 s para cancelar y se abre la llamada al **911**. Por seguridad, iPhone y Android piden tocar **Llamar** para confirmar: ninguna página web puede marcar sola.
+- **Botón de encendido:** ninguna página web puede leerlo. La app enseña a activar la función oficial del teléfono (iPhone: 5 pulsaciones del botón lateral; Android/Samsung: 5 pulsaciones del botón de encendido), que llama directo al 911 aunque la pantalla esté bloqueada.
 
 ## ¿Qué funciona de verdad y qué es demostración?
 
 | Nivel | Funciones |
 |---|---|
-| ✅ **Funciona** | SOS → llamada al 911, ubicación por WhatsApp, contactos de confianza, Acompáñame, lugares reales cercanos, directorio, quiz, salir rápido, modo discreto |
-| 🎬 **Demo** | Seguimiento de reportes, encuesta, propuestas, alertas |
+| ✅ **Funciona** | SOS → llamada al 911, avisos de clima y sismos en vivo, foto de perfil, ubicación por WhatsApp, contactos de confianza, Acompáñame, lugares reales cercanos, directorio, quiz, salir rápido, modo discreto |
+| 🎬 **Demo** | Seguimiento de reportes, encuesta, propuestas, actividades |
 | 🔮 **Fase futura** | Integración con 911/C5 Morelos, panel real del municipio, alertas oficiales en vivo — requieren convenio institucional |
 
 ## Privacidad
@@ -63,5 +82,8 @@ Y abrir `http://localhost:8000`.
 - `app.js` — lógica de todas las pantallas
 - `data.js` — contenido editable
 - `icons.js` — íconos (estilo Lucide)
-- `lugares.js` — búsqueda en vivo de lugares reales (OpenStreetMap)
+- `lugares-base.js` — lugares reales de Cuernavaca (OpenStreetMap)
+- `lugares.js` — actualización en vivo de lugares
+- `avisos.js` — clima, lluvia y sismos en vivo
+- `auth.js` + `firebase-config.js` — cuentas con correo y contraseña
 - `sw.js` + `manifest.webmanifest` — lo que la hace instalable y usable sin internet

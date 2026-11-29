@@ -16,7 +16,27 @@ const store = {
 };
 const contactos = () => store.get("contactos", []);
 const perfil = () => store.get("perfil", { nombre: "", colonia: "" });
-const prefs = () => store.get("prefs", { discreto: false, alertas: ["Fenómeno natural", "Cierre vial", "Aviso institucional", "Aviso de seguridad"] });
+const prefs = () => {
+  const p = store.get("prefs", { discreto: false, alertas: DATA.tiposAlerta });
+  if (!p.alertas || p.alertas.some(a => !DATA.tiposAlerta.includes(a))) p.alertas = DATA.tiposAlerta;
+  return p;
+};
+const foto = () => store.get("foto", null);
+function avatar(tam = 40) {
+  const f = foto(), n = (perfil().nombre || "?").trim().split(/\s+/).map(x => x[0]).slice(0, 2).join("").toUpperCase();
+  return f ? `<img src="${f}" alt="Foto de perfil" style="width:${tam}px;height:${tam}px;border-radius:50%;object-fit:cover;display:block">`
+    : `<span style="width:${tam}px;height:${tam}px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);font-weight:800">${esc(n)}</span>`;
+}
+function leerFoto(file, tam, cb) {
+  const img = new Image();
+  img.onload = () => {
+    const lado = Math.min(img.width, img.height), cv = document.createElement("canvas");
+    cv.width = cv.height = tam;
+    cv.getContext("2d").drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, tam, tam);
+    URL.revokeObjectURL(img.src); cb(cv.toDataURL("image/jpeg", .8));
+  };
+  img.src = URL.createObjectURL(file);
+}
 
 // ---------------- Utilidades ----------------
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -123,19 +143,25 @@ const SLIDES = [
   { ico: "lock", t: "Tu privacidad primero", p: "Tus datos se guardan solo en tu celular. Tu ubicación se usa únicamente cuando tú lo decides." },
 ];
 V["bienvenida"] = () => {
-  if (onbPaso < SLIDES.length) {
+  if (!store.get("intro", false)) {
     const s = SLIDES[onbPaso];
     return `<div class="onb">
       <div style="text-align:right"><button class="btn fantasma chico" id="onb-saltar">Saltar</button></div>
       <div class="ilus"><div class="circulo">${icon(s.ico)}</div><h1>${s.t}</h1><p>${s.p}</p></div>
       <div class="puntos">${SLIDES.map((_, i) => `<i class="${i === onbPaso ? "on" : ""}"></i>`).join("")}</div>
-      <button class="btn bloque" id="onb-sig">${onbPaso === SLIDES.length - 1 ? "Configurar" : "Siguiente"}</button>
+      <button class="btn bloque" id="onb-sig">${onbPaso === SLIDES.length - 1 ? "Comenzar" : "Siguiente"}</button>
     </div>`;
   }
   const p = perfil();
   return `<div class="onb"><div>
-    <h1 style="margin-top:20px">Configura tu cuenta</h1>
+    <h1 style="margin-top:20px">Configura tu perfil</h1>
     <p class="t2">Toma 30 segundos y te permite pedir ayuda más rápido.</p>
+    <div style="display:flex;justify-content:center;margin:18px 0 4px">
+      <label for="ob-foto" style="position:relative;cursor:pointer;color:#fff;background:var(--grad);border-radius:50%;padding:3px">${foto() ? avatar(96) : `<span style="width:96px;height:96px;border-radius:50%;display:grid;place-items:center">${icon("camera", "l")}</span>`}
+        <span style="position:absolute;right:0;bottom:0;width:32px;height:32px;border-radius:50%;background:var(--p);display:grid;place-items:center;border:3px solid var(--fondo)">${icon("plus", "s")}</span></label>
+      <input id="ob-foto" type="file" accept="image/*" hidden>
+    </div>
+    <p class="t3" style="text-align:center;margin:0">Foto de perfil (opcional)</p>
     <label class="et" for="ob-nombre">¿Cómo te llamas? <span class="t3">(opcional)</span></label>
     <input id="ob-nombre" value="${esc(p.nombre)}" placeholder="Tu nombre" autocomplete="given-name">
     <label class="et" for="ob-col">Tu colonia</label>
@@ -150,9 +176,11 @@ V["bienvenida"] = () => {
   </div>`;
 };
 V["bienvenida"].despues = () => {
-  const fin = () => { store.set("onb", true); onbPaso = 0; location.replace("#/"); };
+  const finIntro = () => { store.set("intro", true); onbPaso = 0; location.replace("#/"); render(); };
   const sig = document.getElementById("onb-sig");
-  if (sig) { sig.onclick = () => { onbPaso++; render(); }; document.getElementById("onb-saltar").onclick = fin; return; }
+  if (sig) { sig.onclick = () => { if (onbPaso >= SLIDES.length - 1) return finIntro(); onbPaso++; render(); }; document.getElementById("onb-saltar").onclick = finIntro; return; }
+  const fin = () => { store.set("onb", true); location.replace("#/"); render(); };
+  document.getElementById("ob-foto").onchange = e => { const f = e.target.files[0]; if (f) leerFoto(f, 256, d => { store.set("foto", d); const n = document.getElementById("ob-nombre").value; render(); document.getElementById("ob-nombre").value = n; }); };
   document.getElementById("onb-fin").onclick = () => {
     store.set("perfil", { nombre: document.getElementById("ob-nombre").value.trim(), colonia: document.getElementById("ob-col").value });
     const n = document.getElementById("ob-cn").value.trim(), t = document.getElementById("ob-ct").value.replace(/\D/g, "");
@@ -162,16 +190,82 @@ V["bienvenida"].despues = () => {
   };
 };
 
+// ---------------- Cuenta (correo y contraseña) ----------------
+let cuentaModo = "entrar";
+V["cuenta"] = () => {
+  if (!AUTH.activo) return `${appbar("Cuenta", "#/perfil")}<div class="cont">
+    ${aviso("nar", "info", "Las cuentas con correo y contraseña aún no están configuradas. Falta pegar la configuración de Firebase en <b>firebase-config.js</b> (ver README).")}
+    <a class="btn bloque" href="#/">Continuar sin cuenta</a></div>`;
+  if (!AUTH.cargado) return `<div class="onb"><div class="ilus"><div class="circulo">${icon("wifi")}</div><h1>Sin conexión</h1><p>Para iniciar sesión necesitas internet.</p></div><button class="btn bloque" onclick="location.reload()">Reintentar</button></div>`;
+  const u = AUTH.user;
+  if (u && !u.emailVerified) return `<div class="onb"><div class="ilus">
+      <div class="circulo">${icon("message")}</div>
+      <h1>Revisa tu correo</h1>
+      <p>Te enviamos un enlace de verificación a <b style="color:var(--tinta)">${esc(u.email)}</b>. Ábrelo y después vuelve aquí.</p>
+      <p class="t3">¿No lo ves? Busca en <b>Spam</b> o <b>Promociones</b>.</p></div>
+    <button class="btn bloque" id="cu-ya">${icon("check", "s")}Ya verifiqué mi correo</button>
+    <div class="btns"><button class="btn sec" id="cu-re">Reenviar correo</button><button class="btn fantasma" id="cu-otro">Usar otro correo</button></div></div>`;
+  const reg = cuentaModo === "registro";
+  return `<div class="onb"><div>
+    <div style="display:flex;justify-content:center;margin:24px 0 8px"><img src="icons/icon.svg" alt="" width="72" height="72" style="border-radius:20px;box-shadow:var(--som-f)"></div>
+    <h1 style="text-align:center">${reg ? "Crea tu cuenta" : "Inicia sesión"}</h1>
+    <p class="t2" style="text-align:center">${reg ? "Te enviaremos un correo para confirmar que es tuyo." : "Bienvenida/o de nuevo a Comunidad Activa."}</p>
+    <form id="f-cu">
+      <label class="et" for="cu-mail">Correo electrónico</label>
+      <input id="cu-mail" type="email" autocomplete="email" placeholder="tucorreo@gmail.com" required>
+      <label class="et" for="cu-pass">Contraseña</label>
+      <div style="position:relative"><input id="cu-pass" type="password" autocomplete="${reg ? "new-password" : "current-password"}" placeholder="${reg ? "Mínimo 6 caracteres" : "Tu contraseña"}" required minlength="6" style="padding-right:52px">
+        <button type="button" id="cu-ver" class="btn fantasma" style="position:absolute;right:2px;top:2px;height:46px;padding:0 12px" aria-label="Mostrar contraseña">${icon("eyeoff", "s")}</button></div>
+      ${reg ? `<label class="et" for="cu-pass2">Confirma tu contraseña</label><input id="cu-pass2" type="password" autocomplete="new-password" required minlength="6">` : `<p style="text-align:right;margin:10px 0 0"><a href="#" id="cu-olv" style="font-weight:700;font-size:.88rem">¿Olvidaste tu contraseña?</a></p>`}
+      <p id="cu-err" style="color:var(--sos);font-weight:600;font-size:.88rem;min-height:1.2em;margin:12px 0 4px"></p>
+      <button class="btn bloque" type="submit" id="cu-btn">${reg ? "Crear cuenta" : "Entrar"}</button>
+    </form>
+    <p style="text-align:center;margin-top:18px" class="t2">${reg ? "¿Ya tienes cuenta?" : "¿Aún no tienes cuenta?"} <a href="#" id="cu-modo" style="font-weight:700">${reg ? "Inicia sesión" : "Regístrate"}</a></p>
+    <p class="t3" style="text-align:center">Al continuar aceptas el <a href="#/privacidad">aviso de privacidad</a>.</p>
+  </div></div>`;
+};
+V["cuenta"].despues = () => {
+  const ir = () => { location.replace("#/"); render(); };
+  const ya = document.getElementById("cu-ya");
+  if (ya) {
+    ya.onclick = async () => { await AUTH.recargar(); if (AUTH.user?.emailVerified) { toast("¡Correo verificado!"); ir(); } else toast("Aún no aparece verificado. Abre el enlace del correo."); };
+    document.getElementById("cu-re").onclick = async () => { try { await AUTH.reenviar(); toast("Correo reenviado"); } catch (e) { toast(AUTH.msg(e)); } };
+    document.getElementById("cu-otro").onclick = async () => { await AUTH.salir(); cuentaModo = "registro"; render(); };
+    return;
+  }
+  const f = document.getElementById("f-cu"); if (!f) return;
+  const err = document.getElementById("cu-err");
+  document.getElementById("cu-modo").onclick = e => { e.preventDefault(); cuentaModo = cuentaModo === "registro" ? "entrar" : "registro"; render(); };
+  document.getElementById("cu-ver").onclick = () => { const p = document.getElementById("cu-pass"); p.type = p.type === "password" ? "text" : "password"; };
+  const olv = document.getElementById("cu-olv");
+  if (olv) olv.onclick = async e => {
+    e.preventDefault(); const m = document.getElementById("cu-mail").value.trim();
+    if (!m) { err.textContent = "Escribe tu correo y vuelve a tocar “¿Olvidaste tu contraseña?”"; return; }
+    try { await AUTH.recuperar(m); err.textContent = ""; toast("Te enviamos un correo para cambiar tu contraseña", 4000); } catch (x) { err.textContent = AUTH.msg(x); }
+  };
+  f.onsubmit = async e => {
+    e.preventDefault(); err.textContent = "";
+    const m = document.getElementById("cu-mail").value.trim(), p = document.getElementById("cu-pass").value, btn = document.getElementById("cu-btn");
+    if (cuentaModo === "registro" && p !== document.getElementById("cu-pass2").value) { err.textContent = "Las contraseñas no coinciden."; return; }
+    btn.disabled = true; btn.innerHTML = '<span class="spinner" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></span>';
+    try {
+      if (cuentaModo === "registro") { await AUTH.registrar(m, p); toast("Cuenta creada. Revisa tu correo."); render(); }
+      else { await AUTH.entrar(m, p); if (AUTH.user.emailVerified) ir(); else render(); }
+    } catch (x) { err.textContent = AUTH.msg(x); btn.disabled = false; btn.textContent = cuentaModo === "registro" ? "Crear cuenta" : "Entrar"; }
+  };
+};
+
 // ---------------- Inicio ----------------
 V[""] = () => {
   const p = perfil(), rs = store.get("reportes", []), a = store.get("acompaname", null);
-  const ultimo = rs[0], alerta = DATA.alertas[0];
+  const ultimo = rs[0];
   return `
   <section class="hero">
     <div class="hero-top">
       <span class="chip-ubic">${icon("mappin", "s")}${esc(p.colonia ? p.colonia + ", Cuernavaca" : DATA.ciudad)}</span>
       <div class="hero-acciones">
-        <a class="btn-hero icono" href="#/alertas" aria-label="Alertas">${icon("bell", "s")}<i class="punto-badge"></i></a>
+        <a class="btn-hero icono" href="#/alertas" aria-label="Avisos">${icon("bell", "s")}<i class="punto-badge" id="badge" hidden></i></a>
+        <a class="btn-hero icono" href="#/perfil" aria-label="Mi perfil" style="padding:0;overflow:hidden">${avatar(38)}</a>
         <button class="btn-hero" data-salir aria-label="Salida rápida">${icon("logout", "s")}Salir</button>
       </div>
     </div>
@@ -208,15 +302,28 @@ V[""] = () => {
         ${pasos(ultimo.estado)}</a>`
       : `<a class="card fila" href="#/reportar"><span class="tile c-gri">${icon("file")}</span><div class="cuerpo"><h3>Aún no tienes reportes</h3><p>Reporta una calle sin luz, un espacio abandonado…</p></div><span class="t3">${icon("plus", "s")}</span></a>`}
 
-    <div class="seccion-tit"><h2>Avisos</h2><a href="#/alertas">Ver todos</a></div>
-    <a class="card fila" href="#/alertas"><span class="tile c-nar">${icon(alerta.icono)}</span><div class="cuerpo"><h3>${alerta.titulo}</h3><p>${alerta.fuente} · ${alerta.hace}</p></div></a>
+    <div class="seccion-tit"><h2>Avisos en tu zona</h2><a href="#/alertas">Ver todos</a></div>
+    <a class="card fila" href="#/alertas" id="home-aviso"><span class="tile c-azu">${icon("rain")}</span><div class="cuerpo"><h3>Consultando el clima…</h3><p>Lluvia, calor y sismos en tiempo real</p></div></a>
 
     <a class="card fila" href="#/aprende"><span class="tile c-ver">${icon("sparkles")}</span><div class="cuerpo"><h3>¿Qué harías si…?</h3><p>${DATA.quiz.length} situaciones para aprender a actuar</p></div><span class="t3">${icon("right", "s")}</span></a>
 
     <p class="t3" style="text-align:center;margin-top:18px">Comunidad Activa es un medio complementario y no sustituye al 911.</p>
   </div>`;
 };
-V[""].despues = () => activarBotonSOS(document.getElementById("sos-home"));
+V[""].despues = async () => {
+  activarBotonSOS(document.getElementById("sos-home"));
+  const d = await cargarAvisos();
+  const el = document.getElementById("home-aviso"); if (!el) return;
+  const al = d.alertas[0];
+  if (al) { el.innerHTML = `<span class="tile ${al.nivel === "alto" ? "c-sos" : "c-nar"}">${icon(al.icono)}</span><div class="cuerpo"><h3>${al.titulo}</h3><p>${al.texto}</p></div>`; document.getElementById("badge")?.removeAttribute("hidden"); }
+  else if (d.clima) el.innerHTML = `<span class="tile c-azu">${icon(d.clima.cod >= 51 ? "rain" : "sparkles")}</span><div class="cuerpo"><h3>${d.clima.temp}° · ${d.clima.desc}</h3><p>Sin alertas por ahora en tu zona</p></div>`;
+  else el.innerHTML = `<span class="tile c-gri">${icon("wifi")}</span><div class="cuerpo"><h3>Avisos no disponibles</h3><p>Revisa tu conexión a internet</p></div>`;
+};
+async function cargarAvisos() {
+  const u = store.get("ultimaUbic", null) || DATA.centroMapa, pr = prefs().alertas;
+  const [c, s] = await Promise.all([AVISOS.clima(u.lat, u.lng).catch(() => null), AVISOS.sismos(u.lat, u.lng).catch(() => null)]);
+  return { clima: c, sismos: s, u, alertas: AVISOS.alertasDe(c, s).filter(a => pr.includes(a.tipo)) };
+}
 const catDe = id => DATA.categoriasReporte.find(c => c.id === id) || { nombre: id, icono: "file" };
 
 // ---------------- Emergencia ----------------
@@ -236,6 +343,7 @@ V["emergencia"] = () => `
       ${item({ href: "tel:911", icono: "flame", color: "nar", titulo: "Bomberos", sub: "Incendio, fuga de gas, inundación" })}
     </div>
     <p class="t3">En México, el 911 atiende policía, ambulancia y bomberos con una sola llamada gratuita.</p>
+    <div class="lista">${item({ href: "#/boton-encendido", icono: "sparkles", color: "p", titulo: "Pide ayuda con el botón de encendido", sub: "Actívalo en tu celular aunque la pantalla esté bloqueada" })}</div>
 
     <h2>Avisar a alguien</h2>
     <div class="card">
@@ -273,10 +381,10 @@ V["sos"] = () => {
   return `<div class="pantalla-sos" style="justify-content:flex-start">
     <span class="tile l" style="background:rgba(255,255,255,.2);color:#fff;margin-top:20px">${icon("phone", "l")}</span>
     <h1>Alerta activada</h1>
-    <p style="opacity:.9;max-width:340px">Si la llamada no se abrió, toca "Llamar al 911". Mantén la calma y, si puedes, ve a un lugar seguro.</p>
+    <p style="opacity:.9;max-width:340px">Tu teléfono abrirá la llamada al 911. Por seguridad, el celular te pide confirmar: toca <b>Llamar</b>. Si no se abrió, usa el botón de abajo.</p>
     <div class="ubic-sos">${icon("mappin", "s")}${sos.ubic ? `${sos.ubic.lat.toFixed(5)}, ${sos.ubic.lng.toFixed(5)}${sos.ubic.prec ? ` · ±${sos.ubic.prec} m` : ""}` : "Ubicación no disponible"}</div>
     <div style="width:100%;max-width:420px;margin-top:22px;display:grid;gap:10px">
-      <a class="btn blanco bloque" href="tel:911" style="height:58px">${icon("phone")}Llamar al 911</a>
+      <a class="btn blanco bloque" href="tel:911" style="height:64px;font-size:1.2rem;animation:latido 1s infinite">${icon("phone")}Llamar al 911</a>
       ${c.map((x, i) => `<button class="btn bloque" style="background:rgba(255,255,255,.16);box-shadow:none;color:#fff" data-avisar="${i}">${icon("send", "s")}Avisar a ${esc(x.nombre)}</button>`).join("") || `<a class="btn bloque" href="#/perfil" style="background:rgba(255,255,255,.16);box-shadow:none;color:#fff">${icon("plus", "s")}Agregar contacto de confianza</a>`}
       <button class="btn bloque" style="background:rgba(255,255,255,.16);box-shadow:none;color:#fff" id="sos-comp">${icon("share", "s")}Compartir mi ubicación</button>
       <button class="btn fantasma bloque" style="color:#fff" id="sos-fin">${icon("check", "s")}Estoy a salvo · terminar</button>
@@ -532,10 +640,8 @@ V["mis-reportes"].despues = () => {
 let mapa = null, capaLugares = null;
 const mapaEstado = { filtro: "todos", lugares: [], yo: null };
 function capaBase() {
-  const oscuro = matchMedia("(prefers-color-scheme: dark)").matches;
-  return L.tileLayer(`https://{s}.basemaps.cartocdn.com/${oscuro ? "dark_all" : "rastertiles/voyager"}/{z}/{x}/{y}{r}.png`, {
-    maxZoom: 19, subdomains: "abcd",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+  return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   });
 }
 function pinIcon(color, ico) {
@@ -561,32 +667,31 @@ V["mapa"].despues = async () => {
   document.getElementById("mp-yo").onclick = () => buscarLugares(true);
   await buscarLugares(false);
 };
-async function buscarLugares(forzarUbic) {
+async function buscarLugares() {
   const est = document.getElementById("mp-estado");
   if (!est) return;
+  const ponerLugares = (ls, yo) => { mapaEstado.lugares = ls.map(l => ({ ...l, d: distKm(yo, l) })).sort((a, b) => a.d - b.d); };
+  // 1) Al instante: lugares reales guardados
+  let yo = store.get("ultimaUbic", null) || { ...DATA.centroMapa }, aprox = !store.get("ultimaUbic", null);
+  mapaEstado.yo = yo; ponerLugares(LUGARES.base(), yo); pintarLugares();
   est.innerHTML = `<div class="cargando"><span class="spinner"></span>Buscando tu ubicación…</div>`;
-  let yo = await ubicacion(), aprox = false;
-  if (!yo) { yo = store.get("ultimaUbic", null) || { ...DATA.centroMapa }; aprox = true; }
-  mapaEstado.yo = yo;
+  // 2) Ubicación real
+  const u = await ubicacion();
+  if (!document.getElementById("mp-estado")) return;
+  if (u) { yo = u; aprox = false; }
+  mapaEstado.yo = yo; ponerLugares(LUGARES.base(), yo);
   if (mapa) {
     mapa.setView([yo.lat, yo.lng], 14);
     if (!aprox) L.marker([yo.lat, yo.lng], { icon: L.divIcon({ className: "", html: '<div class="pin-yo"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(capaLugares).bindPopup("Estás aquí");
   }
-  if (!document.getElementById("mp-estado")) return;
-  est.innerHTML = `<div class="cargando"><span class="spinner"></span>Buscando policía, C5, hospitales y más en OpenStreetMap…</div>`;
-  try {
-    const { lugares } = await LUGARES.buscar(yo.lat, yo.lng);
-    mapaEstado.lugares = lugares.map(l => ({ ...l, d: distKm(yo, l) })).sort((a, b) => a.d - b.d);
-    if (!document.getElementById("mp-estado")) return;
-    est.innerHTML = `<p class="t3" style="margin:12px 0 4px">${icon("check", "s")} ${mapaEstado.lugares.length} lugares reales en 6 km${aprox ? " del centro de Cuernavaca (activa tu ubicación para ver los tuyos)" : " de tu ubicación"} · Fuente: OpenStreetMap</p>`;
-  } catch {
-    mapaEstado.lugares = [];
-    if (!document.getElementById("mp-estado")) return;
-    est.innerHTML = `<div style="margin-top:12px">${aviso("nar", "wifi", "No se pudo consultar OpenStreetMap en este momento. Busca los lugares reales más cercanos en Google Maps:")}</div>
-      <div class="lista">${[["Policía", "shield", "policía"], ["C5 Morelos", "radio", "C5 Morelos"], ["Hospital", "hospital", "hospital"], ["Bomberos", "flame", "bomberos"], ["Cruz Roja", "pulse", "Cruz Roja"], ["Fiscalía", "scale", "Fiscalía Morelos"]]
-        .map(([n, i, q]) => item({ href: LUGARES.enGoogleMaps(q, yo.lat, yo.lng) + '" target="_blank" rel="noopener', icono: i, color: "p", titulo: n, sub: "Ver cercanos en Google Maps" })).join("")}</div>`;
-  }
   pintarLugares();
+  const pie = extra => `<p class="t3" style="margin:12px 0 4px">${icon("check", "s")} ${mapaEstado.lugares.filter(l => l.d <= 10).length} lugares reales a menos de 10 km ${aprox ? "del centro de Cuernavaca (activa tu ubicación para ordenar por cercanía)" : "de ti"} · Datos: OpenStreetMap${extra}</p>`;
+  est.innerHTML = pie(" · actualizando…");
+  // 3) Actualización en vivo (si los servidores responden)
+  const vivos = await LUGARES.vivo(yo.lat, yo.lng);
+  if (!document.getElementById("mp-estado")) return;
+  if (vivos) { ponerLugares(LUGARES.unir(vivos, LUGARES.base()), yo); pintarLugares(); }
+  est.innerHTML = pie(vivos ? " · actualizado en vivo" : "");
 }
 function pintarLugares() {
   const lista = document.getElementById("mp-lista");
@@ -681,7 +786,7 @@ function tarjetaInst(s) {
         <p style="margin-top:6px">${s.confirmar ? `<span class="chip nar">Confirmar datos</span>` : `<span class="chip ver">${icon("check", "s")}Línea oficial</span>`} <span class="t3">Fuente: ${esc(s.fuente)}</span></p>
       </div></div>
     <div class="btns">${s.tel ? `<a class="btn chico" href="${telLink(s.tel)}">${icon("phone", "s")}Llamar</a>` : ""}
-      ${s.direccion ? `<a class="btn sec chico" target="_blank" rel="noopener" href="${buscarEnMaps(s.nombre + ", " + s.direccion)}">${icon("navigation", "s")}Cómo llegar</a>` : ""}</div>
+      ${s.lat ? `<a class="btn sec chico" target="_blank" rel="noopener" href="${rutaA(s.lat, s.lng)}">${icon("navigation", "s")}Cómo llegar</a>` : s.direccion ? `<a class="btn sec chico" target="_blank" rel="noopener" href="${buscarEnMaps(s.nombre + ", " + s.direccion)}">${icon("navigation", "s")}Cómo llegar</a>` : ""}</div>
   </div>`;
 }
 const notaApoyo = () => aviso("p", "lock", "La app <b>no guarda</b> lo que consultas en esta sección.");
@@ -734,7 +839,7 @@ V["comunidad"] = () => {
     </div>
     ${p.colonia ? `<div class="grid2">
       <a class="accion" href="#/mis-reportes" style="min-height:0"><span class="tile c-azu">${icon("file")}</span><div><h3>${rsCol}</h3><p>Tus reportes en ${esc(p.colonia)}</p></div></a>
-      <a class="accion" href="#/alertas" style="min-height:0"><span class="tile c-nar">${icon("bell")}</span><div><h3>${DATA.alertas.length}</h3><p>Avisos vigentes</p></div></a>
+      <a class="accion" href="#/alertas" style="min-height:0"><span class="tile c-nar">${icon("bell")}</span><div><h3>Avisos</h3><p>Clima y sismos en vivo</p></div></a>
     </div>` : ""}
 
     <h2>Encuesta ciudadana</h2>
@@ -762,28 +867,73 @@ V["comunidad"].despues = () => {
   };
 };
 
-// ---------------- Alertas ----------------
-V["alertas"] = () => {
-  const tipos = prefs().alertas, vis = DATA.alertas.filter(a => tipos.includes(a.tipo));
-  return `${appbar("Alertas")}
+// ---------------- Avisos en vivo ----------------
+V["alertas"] = () => `${appbar("Avisos")}
+  <div class="cont"><div id="av-cont"><div class="cargando"><span class="spinner"></span>Consultando clima, lluvia y sismos en tiempo real…</div></div></div>`;
+V["alertas"].despues = async () => {
+  const d = await cargarAvisos();
+  const el = document.getElementById("av-cont"); if (!el) return;
+  const c = d.clima, tr = AVISOS.trafico(d.u.lat, d.u.lng);
+  const hr = t => new Date(t).toLocaleTimeString("es-MX", { hour: "numeric" });
+  el.innerHTML = `
+    ${d.alertas.length ? d.alertas.map(a => `<div class="card fila" style="align-items:flex-start;border-color:${a.nivel === "alto" ? "var(--sos)" : "var(--nar)"}">
+        <span class="tile ${a.nivel === "alto" ? "c-sos" : "c-nar"}">${icon(a.icono)}</span>
+        <div class="cuerpo"><span class="chip ${a.nivel === "alto" ? "" : "nar"}" style="${a.nivel === "alto" ? "background:var(--sos-suave);color:var(--sos)" : ""}">${a.tipo} · ${a.nivel === "alto" ? "Precaución alta" : "Precaución"}</span>
+        <h3 style="margin:8px 0 4px">${a.titulo}</h3><p style="color:var(--tinta)">${a.texto}</p></div></div>`).join("")
+      : aviso("ver", "shieldcheck", "<b>Sin alertas por ahora</b> en tu zona según los datos en vivo.")}
+
+    <h2>Clima ahora</h2>
+    ${c ? `<div class="card grad"><div class="fila"><div class="cuerpo"><p style="margin:0">${DATA.ciudad}</p><h1 style="color:#fff;font-size:2.6rem;margin:4px 0">${c.temp}°</h1><p style="margin:0">${c.desc} · sensación ${c.sens}°</p></div><span style="opacity:.9">${icon(c.cod >= 51 ? "rain" : "sparkles", "l")}</span></div>
+        <div style="display:flex;gap:14px;overflow-x:auto;margin-top:16px;padding-bottom:4px">${c.horas.slice(0, 12).map(h => `<div style="text-align:center;flex:none;font-size:.78rem"><div style="opacity:.8">${hr(h.t)}</div><div style="font-weight:800;font-size:.95rem;margin:2px 0">${Math.round(h.temp)}°</div><div style="opacity:.9">${icon("rain", "s")}<br>${h.prob}%</div></div>`).join("")}</div></div>
+        <p class="t3">Fuente: Open-Meteo · se actualiza cada 15 min</p>`
+      : aviso("nar", "wifi", "No se pudo consultar el clima. Revisa tu conexión.")}
+
+    <h2>Tráfico en vivo</h2>
+    <div class="lista">
+      ${item({ href: tr.google + '" target="_blank" rel="noopener', icono: "car", color: "azu", titulo: "Ver tráfico en Google Maps", sub: "Calles en rojo = tráfico pesado, en tiempo real" })}
+      ${item({ href: tr.waze + '" target="_blank" rel="noopener', icono: "navigation", color: "azu", titulo: "Ver tráfico y accidentes en Waze", sub: "Reportes de conductores en tiempo real" })}
+    </div>
+
+    <h2>Sismos recientes</h2>
+    ${d.sismos ? (d.sismos.length ? `<div class="lista">${d.sismos.map(x => item({ href: x.url + '" target="_blank" rel="noopener', icono: "pulse", color: x.mag >= 5.5 ? "sos" : "nar", titulo: `Magnitud ${x.mag.toFixed(1)}`, sub: `${x.lugar} · ${fecha(x.t)} · ${fmtDist(distKm(d.u, x))}` })).join("")}</div>`
+        : aviso("ver", "check", "Sin sismos de magnitud 4 o más en 400 km durante los últimos 7 días."))
+      : aviso("nar", "wifi", "No se pudo consultar la información de sismos.")}
+    <p class="t3">Fuente: Servicio Geológico de EE. UU. (USGS). Para la alerta sísmica oficial de México, sigue al SASMEX y al SSN.</p>
+    <a class="btn sec bloque" href="#/perfil" style="margin-top:8px">${icon("settings", "s")}Elegir qué avisos recibir</a>`;
+};
+
+// ---------------- Botón de encendido ----------------
+V["boton-encendido"] = () => `${appbar("Botón de encendido", "#/emergencia")}
+  <div class="intro"><p>Tu celular ya trae una función para pedir ayuda <b style="color:var(--tinta)">con el botón de encendido</b>, incluso con la pantalla bloqueada y sin abrir ninguna app. Actívala una vez y queda lista.</p></div>
   <div class="cont">
-    ${aviso("info", "shieldcheck", "Solo se publican avisos de <b>fuentes oficiales</b>. Los usuarios no pueden publicar alertas generales, para evitar rumores y miedo.")}
-    ${aviso("nar", "info", "<b>Vista de demostración:</b> estos avisos muestran cómo se verían. En la versión real llegarían directamente de Protección Civil y el Ayuntamiento.")}
-    ${vis.map(a => `<div class="card"><div class="fila" style="align-items:flex-start"><span class="tile c-nar">${icon(a.icono)}</span>
-      <div class="cuerpo"><span class="t3">${a.tipo} · ${a.hace}</span><h3 style="margin:2px 0 4px">${a.titulo}</h3><p style="color:var(--tinta)">${a.texto}</p><p>${icon("shieldcheck", "s")} ${a.fuente}</p></div></div></div>`).join("")
-      || `<div class="vacio">No hay avisos de los tipos que elegiste.</div>`}
-    <a class="btn sec bloque" href="#/perfil">${icon("settings", "s")}Elegir qué alertas recibir</a>
+    ${aviso("info", "info", "Ninguna página web puede leer el botón de encendido; por eso usamos la función oficial de tu teléfono, que llama directamente al 911.")}
+    <div class="chips" style="padding-bottom:12px"><button class="chip-sel on" data-so="ios">iPhone</button><button class="chip-sel" data-so="android">Android</button><button class="chip-sel" data-so="samsung">Samsung</button></div>
+    <div id="so-pasos"></div>
   </div>`;
+const PASOS_SO = {
+  ios: { t: "iPhone", p: ["Abre <b>Configuración</b>.", "Entra a <b>Emergencia SOS</b>.", "Activa <b>Llamar con 5 pulsaciones</b> (y si quieres, <b>Llamar al mantener presionado</b>).", "Agrega tus contactos de emergencia en la app <b>Salud → Ficha médica</b>.", "En una emergencia: presiona <b>5 veces rápido el botón lateral</b>. Se llama al 911 y se avisa a tus contactos con tu ubicación."] },
+  android: { t: "Android (Pixel, Motorola, Xiaomi y otros)", p: ["Abre <b>Ajustes</b>.", "Entra a <b>Seguridad y emergencia</b> (o busca “Emergencia SOS”).", "Toca <b>Emergencia SOS</b> y actívalo.", "Revisa que el número sea <b>911</b> y agrega contactos de emergencia.", "En una emergencia: presiona <b>5 veces rápido el botón de encendido</b>."] },
+  samsung: { t: "Samsung Galaxy", p: ["Abre <b>Ajustes</b>.", "Entra a <b>Seguridad y emergencia</b>.", "Toca <b>SOS de emergencia</b> y actívalo.", "Elige <b>Presionar la tecla lateral 5 veces</b> y verifica que llame al <b>911</b>.", "Agrega tus <b>contactos de emergencia</b> para que reciban tu ubicación."] },
+};
+V["boton-encendido"].despues = () => {
+  const pintar = so => { const x = PASOS_SO[so]; document.getElementById("so-pasos").innerHTML = `<div class="lista">${x.p.map((p, i) => `<div class="item"><span class="tile c-p" style="font-weight:800">${i + 1}</span><span class="cuerpo"><small style="color:var(--tinta);font-size:.95rem">${p}</small></span></div>`).join("")}</div>
+    <p class="t3">Los nombres exactos del menú pueden variar según el modelo y la versión del sistema.</p>`; };
+  $app.querySelectorAll("[data-so]").forEach(b => b.onclick = () => { $app.querySelectorAll("[data-so]").forEach(x => x.classList.toggle("on", x === b)); pintar(b.dataset.so); });
+  const so = /iphone|ipad/i.test(navigator.userAgent) ? "ios" : /samsung|sm-/i.test(navigator.userAgent) ? "samsung" : /android/i.test(navigator.userAgent) ? "android" : "ios";
+  $app.querySelector(`[data-so="${so}"]`).click();
 };
 
 // ---------------- Perfil ----------------
 V["perfil"] = () => {
   const p = perfil(), cs = contactos(), pr = prefs();
-  const ini = (p.nombre || "?").trim().split(/\s+/).map(x => x[0]).slice(0, 2).join("").toUpperCase();
   return `<header class="appbar"><div class="titulo" style="padding-left:6px">Mi perfil</div><button class="salir" data-salir>${icon("logout", "s")}Salir</button></header>
   <div class="cont">
-    <div class="card fila"><span class="tile l" style="background:var(--grad);color:#fff;border-radius:50%;font-weight:800;font-size:1.2rem">${esc(ini)}</span>
-      <div class="cuerpo"><h3>${esc(p.nombre || "Sin nombre")}</h3><p>${esc(p.colonia || "Sin colonia")} · Cuernavaca</p></div></div>
+    <div class="card fila">
+      <label for="pf-foto" style="position:relative;cursor:pointer;color:#fff;background:var(--grad);border-radius:50%;padding:2px;flex:none">${avatar(64)}
+        <span style="position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--p);display:grid;place-items:center;border:2px solid var(--sup)">${icon("camera", "s")}</span></label>
+      <input id="pf-foto" type="file" accept="image/*" hidden>
+      <div class="cuerpo"><h3>${esc(p.nombre || "Sin nombre")}</h3><p>${AUTH.user ? esc(AUTH.user.email) + " · " : ""}${esc(p.colonia || "Sin colonia")}</p>
+        ${foto() ? `<button class="btn fantasma chico" id="pf-qfoto" style="padding:0;height:auto;margin-top:4px">Quitar foto</button>` : ""}</div></div>
 
     <h2>Información personal</h2>
     <div class="card">
@@ -801,15 +951,17 @@ V["perfil"] = () => {
       <label class="et" for="ct-t">Celular (10 dígitos)</label><input id="ct-t" type="tel" inputmode="numeric" placeholder="777 123 4567">
       <button class="btn sec bloque" style="margin-top:14px" id="ct-a">${icon("plus", "s")}Agregar contacto</button></div>` : ""}
 
-    <h2>Alertas que quiero recibir</h2>
-    <div class="lista">${["Aviso de seguridad", "Cierre vial", "Fenómeno natural", "Aviso institucional"].map(t => `<div class="item"><span class="cuerpo"><b>${t}</b></span><label class="switch"><input type="checkbox" data-al="${t}" ${pr.alertas.includes(t) ? "checked" : ""}><span></span></label></div>`).join("")}</div>
+    <h2>Avisos que quiero recibir</h2>
+    <div class="lista">${DATA.tiposAlerta.map(t => `<div class="item"><span class="cuerpo"><b>${t}</b></span><label class="switch"><input type="checkbox" data-al="${t}" ${pr.alertas.includes(t) ? "checked" : ""}><span></span></label></div>`).join("")}</div>
 
     <h2>Privacidad y seguridad</h2>
     <div class="lista">
       <div class="item"><span class="tile c-mor">${icon("eyeoff")}</span><span class="cuerpo"><b>Modo discreto</b><small>Las pantallas no quedan en el historial del botón “atrás”</small></span><label class="switch"><input type="checkbox" id="pf-d" ${pr.discreto ? "checked" : ""}><span></span></label></div>
+      ${item({ href: "#/boton-encendido", icono: "sparkles", color: "sos", titulo: "SOS con el botón de encendido", sub: "Configúralo en tu celular" })}
       ${item({ href: "#/privacidad", icono: "lock", color: "p", titulo: "¿Qué datos usa la app?", sub: "Aviso de privacidad" })}
       ${item({ icono: "sparkles", color: "ver", titulo: "Ver bienvenida", sub: "Repetir la introducción", attrs: 'id="pf-onb"' })}
       ${item({ icono: "trash", color: "sos", titulo: "Borrar todos mis datos", sub: "Perfil, contactos y reportes de este celular", attrs: 'id="pf-b"' })}
+      ${AUTH.user ? item({ icono: "logout", color: "gri", titulo: "Cerrar sesión", sub: AUTH.user.email, attrs: 'id="pf-salir"' }) : ""}
     </div>
     <p class="t3" style="text-align:center">Comunidad Activa · prototipo escolar · Cuernavaca, Morelos</p>
   </div>`;
@@ -825,8 +977,11 @@ V["perfil"].despues = () => {
   $app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const cs = contactos(); cs.splice(b.dataset.q, 1); store.set("contactos", cs); render(); });
   $app.querySelectorAll("[data-al]").forEach(c => c.onchange = () => store.set("prefs", { ...prefs(), alertas: [...$app.querySelectorAll("[data-al]:checked")].map(x => x.dataset.al) }));
   document.getElementById("pf-d").onchange = e => { store.set("prefs", { ...prefs(), discreto: e.target.checked }); toast(e.target.checked ? "Modo discreto activado" : "Modo discreto desactivado"); };
-  document.getElementById("pf-onb").onclick = () => { onbPaso = 0; location.hash = "#/bienvenida"; };
-  document.getElementById("pf-b").onclick = () => { if (!confirm("Se borrarán tu perfil, contactos y reportes de este celular. ¿Continuar?")) return; store.limpiar(); toast("Datos borrados"); location.hash = "#/bienvenida"; };
+  document.getElementById("pf-onb").onclick = () => { onbPaso = 0; store.set("intro", false); location.hash = "#/bienvenida"; };
+  document.getElementById("pf-foto").onchange = e => { const f = e.target.files[0]; if (f) leerFoto(f, 256, d => { store.set("foto", d) ? toast("Foto actualizada") : toast("No se pudo guardar la foto"); render(); }); };
+  const qf = document.getElementById("pf-qfoto"); if (qf) qf.onclick = () => { store.del("foto"); render(); };
+  const so = document.getElementById("pf-salir"); if (so) so.onclick = async () => { await AUTH.salir(); toast("Sesión cerrada"); location.hash = "#/cuenta"; };
+  document.getElementById("pf-b").onclick = () => { if (!confirm("Se borrarán tu perfil, contactos y reportes de este celular. ¿Continuar?")) return; store.limpiar(); toast("Datos borrados"); location.hash = "#/bienvenida"; render(); };
 };
 
 // ---------------- Privacidad ----------------
@@ -838,7 +993,8 @@ V["privacidad"] = () => `${appbar("Privacidad", "#/perfil")}
          ["users", "¿Con quién se comparten?", "Con nadie, salvo cuando tú eliges enviar un mensaje por WhatsApp a un contacto."],
          ["locate", "¿Cuándo se usa tu ubicación?", "Solo cuando tocas un botón para pedir ayuda, reportar o ver lugares cercanos. La app no te rastrea en segundo plano."],
          ["eyeoff", "¿Qué no guardamos?", "Lo que consultas en “Necesito apoyo”, ni datos de otras personas en los reportes."],
-         ["map", "Lugares cercanos", "Para buscarlos se envía tu ubicación aproximada a OpenStreetMap, sin tu nombre ni otros datos."]]
+         ["map", "Lugares y avisos", "Para buscar lugares cercanos, clima y sismos se envía tu ubicación aproximada a OpenStreetMap, Open-Meteo y USGS, sin tu nombre ni otros datos."],
+         ["user", "Tu cuenta", "Tu correo y contraseña los administra Firebase (Google) de forma cifrada. Nunca vemos tu contraseña."]]
         .map(([i, t, s]) => item({ icono: i, color: "p", titulo: t, sub: s, flecha: false, tag: "div" })).join("")}
     </div>
     ${aviso("info", "scale", "En la versión final, la app tendría un aviso de privacidad conforme a la <b>Ley Federal de Protección de Datos Personales en Posesión de los Particulares</b>. La información sobre violencia o salud es <b>dato personal sensible</b> y requiere protección especial.")}
@@ -847,14 +1003,19 @@ V["privacidad"] = () => `${appbar("Privacidad", "#/perfil")}
 // =====================================================================
 // NAVEGACIÓN
 // =====================================================================
-const SIN_NAV = ["bienvenida", "sos"];
+const SIN_NAV = ["bienvenida", "sos", "cuenta"];
 function render() {
   clearInterval(timerAc);
   if (mapa) { mapa.remove(); mapa = null; capaLugares = null; }
   limpiarMini();
   const partes = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
   let ruta = partes[0] || "";
-  if (!store.get("onb", false) && ruta !== "bienvenida") { location.replace("#/bienvenida"); return; }
+  if (!["bienvenida", "cuenta", "privacidad"].includes(ruta)) {
+    if (!store.get("intro", false) && !store.get("onb", false)) { location.replace("#/bienvenida"); return; }
+    if (AUTH.activo && !AUTH.listo) { location.replace("#/cuenta"); return; }
+    if (!store.get("onb", false)) { location.replace("#/bienvenida"); return; }
+  }
+  if (ruta === "bienvenida" && store.get("intro", false) && AUTH.activo && !AUTH.listo) { location.replace("#/cuenta"); return; }
   if (ruta !== "sos" && sos.timer) { clearInterval(sos.timer); reiniciarSOS(); }
   const vista = V[ruta] || V[""];
   document.body.classList.toggle("sin-nav", SIN_NAV.includes(ruta));
@@ -878,7 +1039,9 @@ document.addEventListener("click", e => {
   const a = store.get("acompaname", null);
   if (a && a.fin < Date.now() && store.get("onb", false) && !location.hash.startsWith("#/acompaname")) location.hash = "#/acompaname";
 })();
-render();
-setTimeout(() => document.getElementById("splash").classList.add("fuera"), 650);
+AUTH.init().finally(() => {
+  render();
+  setTimeout(() => document.getElementById("splash").classList.add("fuera"), 400);
+});
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});

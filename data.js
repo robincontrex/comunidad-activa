@@ -38,12 +38,12 @@ const DATA = {
     { nombre: "Línea de las Mujeres (079)", tipos: ["violencia", "mujeres", "juridico", "psicologico"], tel: "079", telTexto: "079 · opción 1", horario: "24 horas", modalidad: "Teléfono", fuente: "Gobierno de México, 2025" },
     { nombre: "Línea de la Vida", tipos: ["psicologico", "consumo", "jovenes"], tel: "8009112000", telTexto: "800 911 2000", horario: "24 horas", modalidad: "Teléfono", fuente: "CONADIC" },
     { nombre: "Instituto de la Mujer para el Estado de Morelos", tipos: ["mujeres", "violencia", "juridico", "psicologico"], tel: "7771730066", telTexto: "777 173 0066", direccion: "Mariano Abasolo 6, Centro, Cuernavaca", horario: "Lun–Vie", modalidad: "Presencial", fuente: "Ayuntamiento de Cuernavaca, 2020", confirmar: true },
-    { nombre: "Centro de Justicia para las Mujeres — Fiscalía de Morelos", tipos: ["violencia", "mujeres", "juridico"], direccion: "Cuernavaca, Morelos", horario: "Consultar", modalidad: "Presencial", fuente: "Fiscalía General del Estado de Morelos", confirmar: true },
-    { nombre: "Fiscalía General del Estado de Morelos", tipos: ["juridico", "violencia"], direccion: "Av. Emiliano Zapata 803, Col. Buenavista, Cuernavaca", horario: "24 horas", modalidad: "Presencial", fuente: "Ayuntamiento de Cuernavaca, 2020", confirmar: true },
+    { nombre: "Centro de Justicia para las Mujeres — Fiscalía de Morelos", tipos: ["violencia", "mujeres", "juridico"], direccion: "Cuernavaca, Morelos", lat: 18.900503, lng: -99.231091, horario: "Consultar", modalidad: "Presencial", fuente: "Fiscalía General del Estado de Morelos · ubicación: OpenStreetMap", confirmar: true },
+    { nombre: "Fiscalía General del Estado de Morelos", tipos: ["juridico", "violencia"], direccion: "Av. Emiliano Zapata 803, Col. Buenavista, Cuernavaca", lat: 18.954831, lng: -99.245946, horario: "24 horas", modalidad: "Presencial", fuente: "Ayuntamiento de Cuernavaca, 2020", confirmar: true },
     { nombre: "CECOSAMA Cuernavaca — Centro Comunitario de Salud Mental y Adicciones", tipos: ["consumo", "psicologico", "jovenes"], direccion: "Calzada de Leandro Valle s/n, Col. Lomas de la Selva, Cuernavaca", horario: "Lun–Vie", modalidad: "Presencial", fuente: "Servicios de Salud de Morelos, 2025", confirmar: true },
     { nombre: "SYGUE Cuernavaca — Unidad Especializada en Salud y Género", tipos: ["violencia", "mujeres", "salud", "psicologico"], direccion: "Av. Emiliano Zapata 400, Col. Tlaltenango, Cuernavaca", horario: "Lun–Vie", modalidad: "Presencial", fuente: "Servicios de Salud de Morelos, 2025", confirmar: true },
-    { nombre: "Hospital General de Cuernavaca \"Dr. José G. Parres\"", tipos: ["salud"], direccion: "Av. Domingo Diez esq. Gómez Azcárate, Col. Lomas de la Selva, Cuernavaca", horario: "24 horas · Urgencias", modalidad: "Presencial", fuente: "Servicios de Salud de Morelos, 2025", confirmar: true },
-    { nombre: "DIF Cuernavaca", tipos: ["familia", "jovenes", "psicologico"], direccion: "Cuernavaca, Morelos", horario: "Lun–Vie", modalidad: "Presencial", fuente: "Ayuntamiento de Cuernavaca", confirmar: true },
+    { nombre: "Hospital General de Cuernavaca \"Dr. José G. Parres\"", tipos: ["salud"], direccion: "Av. Domingo Diez esq. Gómez Azcárate, Col. Lomas de la Selva, Cuernavaca", lat: 18.935901, lng: -99.233074, horario: "24 horas · Urgencias", modalidad: "Presencial", fuente: "Servicios de Salud de Morelos, 2025", confirmar: true },
+    { nombre: "DIF Cuernavaca", tipos: ["familia", "jovenes", "psicologico"], direccion: "Cuernavaca, Morelos", lat: 18.953733, lng: -99.243571, horario: "Lun–Vie", modalidad: "Presencial", fuente: "Ayuntamiento de Cuernavaca", confirmar: true },
   ],
 
   tiposApoyo: [
@@ -184,11 +184,7 @@ const DATA = {
     { titulo: "Campaña: Ilumina tu calle", fecha: "Todo diciembre", lugar: "Cuernavaca", icono: "bulb" },
   ],
 
-  // ---------------- Alertas (solo fuentes oficiales) ----------------
-  // En la versión real llegan del Ayuntamiento / Protección Civil.
-  alertas: [
-    { icono: "rain", tipo: "Fenómeno natural", titulo: "Lluvias fuertes por la tarde", texto: "Evita cruzar barrancas y calles inundadas.", fuente: "Protección Civil Morelos", hace: "Hace 2 h" },
-    { icono: "cone", tipo: "Cierre vial", titulo: "Cierre parcial por obras", texto: "Usa rutas alternas en la zona centro.", fuente: "Ayuntamiento de Cuernavaca", hace: "Hace 5 h" },
-    { icono: "megaphone", tipo: "Aviso institucional", titulo: "Jornada de atención ciudadana", texto: "Módulos de orientación en la plaza principal.", fuente: "Ayuntamiento de Cuernavaca", hace: "Ayer" },
-  ],
+  // ---------------- Alertas ----------------
+  // Los avisos de clima, lluvia y sismos se obtienen EN VIVO (ver avisos.js).
+  tiposAlerta: ["Lluvia", "Calor", "Sismos"],
 };
