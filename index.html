@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Comunidad Activa</title>
+  <meta name="description" content="Prototipo de plataforma para la prevención y atención de situaciones de riesgo en Cuernavaca.">
+  <meta name="theme-color" content="#5b3cc4">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Comunidad Activa">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand" aria-label="Inicio">
+      <img src="icons/icon.svg" alt="" width="32" height="32">
+      <span>Comunidad Activa</span>
+    </a>
+    <button id="salida-rapida" class="btn-salida" title="Sale de la app de inmediato hacia una página neutral">✕ Salir rápido</button>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <nav class="bottomnav" aria-label="Secciones">
+    <a href="#/mapa"><span>🗺️</span>Mapa</a>
+    <a href="#/comunidad"><span>🤝</span>Comunidad</a>
+    <a href="#/alertas"><span>🚨</span>Alertas</a>
+    <a href="#/mis-reportes"><span>🔄</span>Reportes</a>
+    <a href="#/perfil"><span>👤</span>Perfil</a>
+  </nav>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
