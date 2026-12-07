@@ -46,6 +46,56 @@ function sugerirColonias(q) {
   });
   return [...inicio, ...palabra, ...contiene].slice(0, 8);
 }
+// ---- Calles y lugares de referencia (OpenStreetMap), filtrados por colonia o por el pin ----
+let CALLES = null, cargandoCalles = null;
+function cargarCalles() {
+  if (CALLES) return Promise.resolve(CALLES);
+  return cargandoCalles ||= fetch("calles.json").then(r => r.json()).then(d => (CALLES = d)).catch(() => null);
+}
+function coordColonia(nombre) {
+  const n = sinAcentos((nombre || "").trim()); if (!n || !CALLES) return null;
+  for (const [k, v] of Object.entries(CALLES.cols)) if (sinAcentos(k) === n) return { lat: v[0], lng: v[1] };
+  const z = DATA.zonasRiesgo.colonias.find(z => sinAcentos(z.nombre) === n || sinAcentos(z.nombre).startsWith(n));
+  return z ? { lat: z.lat, lng: z.lng } : null;
+}
+const quitarTipoVia = t => t.replace(/^(calle|avenida|av\.?|boulevard|blvd\.?|privada|cerrada|andador|calzada|prolongacion|callejon|carretera|paseo|circuito|retorno)\s+(de\s+(la\s+|los\s+|las\s+)?)?/, "");
+function sugerirReferencias(q, centro) {
+  if (!CALLES) return [];
+  const n = sinAcentos(q.trim()); if (n.length < 2) return [];
+  const res = [];
+  const evalua = (nombre, lat, lng, tipo) => {
+    const k = sinAcentos(nombre), base = quitarTipoVia(k), tp = sinAcentos(tipo || "");
+    let nivel = base.startsWith(n) ? 0
+      : base.split(/\s+/).some(p => p.startsWith(n)) || (tp && tp.startsWith(n)) || (n.length >= 5 && k.startsWith(n)) ? 1
+      : base.includes(n) ? 2 : -1;
+    if (nivel < 0) return;
+    const d = centro ? distKm(centro, { lat, lng }) * 1000 : null;
+    if (centro && d > 1500) return; // solo lo que está en la colonia o cerca del pin
+    res.push({ nombre, tipo, d, nivel });
+  };
+  CALLES.calles.forEach(([nm, la, lo]) => evalua(nm, la, lo, ""));
+  CALLES.refs.forEach(([nm, t, la, lo]) => evalua(nm, la, lo, t || "Lugar"));
+  res.sort((a, b) => a.nivel - b.nivel || (a.d ?? 0) - (b.d ?? 0));
+  const vistos = new Set();
+  return res.filter(r => { const k = r.nombre + r.tipo; if (vistos.has(k)) return false; vistos.add(k); return true; }).slice(0, 8);
+}
+function campoReferencia(id) {
+  return `<div class="ac"><input id="${id}" data-ref autocomplete="off" placeholder="Calle o referencia (ej. Calle Morelos, frente a la primaria)" role="combobox" aria-autocomplete="list" aria-expanded="false">
+    <ul class="ac-lista" role="listbox" hidden></ul></div>`;
+}
+document.addEventListener("input", async e => {
+  const inp = e.target.closest("[data-ref]"); if (!inp) return;
+  await cargarCalles();
+  const centro = coordColonia(document.getElementById("rp-col")?.value) || rep.ubic || null;
+  const ul = inp.parentElement.querySelector(".ac-lista"), sug = sugerirReferencias(inp.value, centro);
+  ul.innerHTML = sug.map(r => `<li role="option" data-refv="${esc(r.tipo ? "Cerca de " + r.nombre : r.nombre)}">${icon(r.tipo ? "building" : "navigation", "s")}<span style="flex:1;min-width:0">${esc(r.nombre)}${r.tipo ? `<small style="display:block;color:var(--tinta-3);font-size:.75rem">${esc(r.tipo)}${r.d != null ? " · " + fmtDist(r.d / 1000) : ""}</small>` : r.d != null ? `<small style="display:block;color:var(--tinta-3);font-size:.75rem">Calle · ${fmtDist(r.d / 1000)}</small>` : ""}</span></li>`).join("");
+  ul.hidden = !sug.length; inp.setAttribute("aria-expanded", !ul.hidden);
+});
+document.addEventListener("pointerdown", e => {
+  const li = e.target.closest("[data-refv]"); if (!li) return;
+  e.preventDefault(); const inp = li.closest(".ac").querySelector("[data-ref]");
+  inp.value = li.dataset.refv; li.parentElement.hidden = true; inp.setAttribute("aria-expanded", "false"); inp.blur();
+});
 document.addEventListener("input", e => {
   const inp = e.target.closest("[data-ac]"); if (!inp) return;
   const ul = inp.parentElement.querySelector(".ac-lista"), sug = sugerirColonias(inp.value);
@@ -55,7 +105,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("pointerdown", e => {
   const li = e.target.closest("[data-col]");
-  if (li) { e.preventDefault(); const inp = li.closest(".ac").querySelector("[data-ac]"); inp.value = li.dataset.col; li.parentElement.hidden = true; inp.setAttribute("aria-expanded", "false"); inp.blur(); return; }
+  if (li) { e.preventDefault(); const inp = li.closest(".ac").querySelector("[data-ac]"); inp.value = li.dataset.col; li.parentElement.hidden = true; inp.setAttribute("aria-expanded", "false"); inp.blur(); inp.dispatchEvent(new Event("change", { bubbles: true })); return; }
   document.querySelectorAll(".ac-lista").forEach(u => { if (!u.parentElement.contains(e.target)) u.hidden = true; });
 });
 function leerFoto(file, tam, cb) {
@@ -536,7 +586,7 @@ V["reportar"] = () => {
       <div id="mini" class="mini-mapa"></div>
       <p class="t3" id="rp-ubtxt" style="margin-top:6px">${icon("locate", "s")} Buscando tu ubicación… puedes mover el pin.</p>
       ${campoColonia("rp-col", p.colonia)}
-      <input id="rp-ref" style="margin-top:8px" placeholder="Calle o referencia (ej. frente a la primaria)">
+      <div style="margin-top:8px">${campoReferencia("rp-ref")}</div>
 
       <label class="et" for="rp-desc">2. Describe la situación</label>
       <textarea id="rp-desc" required placeholder="Ej. La calle permanece sin iluminación durante la noche."></textarea>
@@ -554,6 +604,12 @@ V["reportar"] = () => {
   </div>`;
 };
 V["reportar"].despues = async () => {
+  cargarCalles();
+  document.getElementById("rp-col").addEventListener("change", async e => {
+    await cargarCalles();
+    const c = coordColonia(e.target.value);
+    if (c && rep.mini) { rep.mini.setView([c.lat, c.lng], 16); rep.marcador.setLatLng([c.lat, c.lng]); rep.ubic = { lat: c.lat, lng: c.lng }; const t = document.getElementById("rp-ubtxt"); if (t) t.innerHTML = `${icon("mappin", "s")} Centro de ${esc(e.target.value)} · mueve el pin al lugar exacto`; }
+  });
   $app.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { rep.cat = b.dataset.cat; $app.querySelectorAll("[data-cat]").forEach(x => x.classList.toggle("on", x === b)); });
   const txt = document.getElementById("rp-ubtxt");
   const ponerTxt = () => { if (rep.ubic) txt.innerHTML = `${icon("mappin", "s")} ${rep.ubic.lat.toFixed(5)}, ${rep.ubic.lng.toFixed(5)} · mueve el pin si hace falta`; };
