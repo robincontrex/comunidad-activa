@@ -144,9 +144,9 @@ const V = {};
 // ---------------- Bienvenida (primera vez) ----------------
 let onbPaso = 0;
 const SLIDES = [
-  { ico: "shieldcheck", t: "Tu seguridad, en un solo lugar", p: "Pide ayuda, avisa a tus contactos y encuentra servicios reales cerca de ti en Cuernavaca." },
-  { ico: "users", t: "Tu comunidad también participa", p: "Reporta riesgos como calles sin luz y da seguimiento a lo que reportas." },
-  { ico: "lock", t: "Tu privacidad primero", p: "Tus datos se guardan solo en tu celular. Tu ubicación se usa únicamente cuando tú lo decides." },
+  { ico: "siren", t: "Pide ayuda en segundos", p: "Mantén presionado el botón rojo <b>SOS</b>: llama al 911 y avisa a tus contactos con tu ubicación." },
+  { ico: "footprints", t: "No camines sola/o", p: "Con <b>Acompáñame</b> alguien de confianza sigue tu ruta, y el <b>mapa</b> te muestra las zonas de peligro." },
+  { ico: "heart", t: "Apoyo cuando lo necesites", p: "En <b>Necesito apoyo</b> encuentras a dónde acudir. Tus datos se quedan en tu celular." },
 ];
 V["bienvenida"] = () => {
   if (!store.get("intro", false)) {
@@ -980,7 +980,6 @@ V["perfil"] = () => {
       <div class="item"><span class="tile c-mor">${icon("eyeoff")}</span><span class="cuerpo"><b>Modo discreto</b><small>Las pantallas no quedan en el historial del botón “atrás”</small></span><label class="switch"><input type="checkbox" id="pf-d" ${pr.discreto ? "checked" : ""}><span></span></label></div>
       ${item({ href: "#/boton-encendido", icono: "sparkles", color: "sos", titulo: "SOS con el botón de encendido", sub: "Configúralo en tu celular" })}
       ${item({ href: "#/privacidad", icono: "lock", color: "p", titulo: "¿Qué datos usa la app?", sub: "Aviso de privacidad" })}
-      ${item({ icono: "sparkles", color: "ver", titulo: "Ver bienvenida", sub: "Repetir la introducción", attrs: 'id="pf-onb"' })}
       ${item({ icono: "trash", color: "sos", titulo: "Borrar todos mis datos", sub: "Perfil, contactos y reportes de este celular", attrs: 'id="pf-b"' })}
       ${AUTH.user ? item({ icono: "logout", color: "gri", titulo: "Cerrar sesión", sub: AUTH.user.email, attrs: 'id="pf-salir"' }) : ""}
     </div>
@@ -1003,7 +1002,6 @@ V["perfil"].despues = () => {
   pv.onchange = e => { store.set("prefs", { ...prefs(), voz: e.target.checked }); ACCESIBLE.aplicar(prefs()); if (e.target.checked) ACCESIBLE.hablar("Modo voz activado. Toca una vez cualquier botón para escuchar qué es, y dos veces para activarlo."); };
   const pp = document.getElementById("pf-probar"); if (pp) pp.onclick = () => ACCESIBLE.leerPantalla();
   document.getElementById("pf-d").onchange = e => { store.set("prefs", { ...prefs(), discreto: e.target.checked }); toast(e.target.checked ? "Modo discreto activado" : "Modo discreto desactivado"); };
-  document.getElementById("pf-onb").onclick = () => { onbPaso = 0; store.set("intro", false); location.hash = "#/bienvenida"; };
   document.getElementById("pf-foto").onchange = e => { const f = e.target.files[0]; if (f) leerFoto(f, 256, d => { store.set("foto", d) ? toast("Foto actualizada") : toast("No se pudo guardar la foto"); render(); }); };
   const qf = document.getElementById("pf-qfoto"); if (qf) qf.onclick = () => { store.del("foto"); render(); };
   const so = document.getElementById("pf-salir"); if (so) so.onclick = async () => { await AUTH.salir(); toast("Sesión cerrada"); location.hash = "#/cuenta"; };
