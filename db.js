@@ -25,9 +25,12 @@ const DB = (() => {
   const esAdmin = () => !!(AUTH.user && admin.uid === AUTH.user.uid && admin.es);
   async function verificarAdmin() {
     if (!listo()) return false;
-    if (admin.uid === AUTH.user.uid) return admin.es;
-    try { await fs.collection("reportes").orderBy("fecha", "desc").limit(1).get(); admin = { uid: AUTH.user.uid, es: true }; }
-    catch { admin = { uid: AUTH.user.uid, es: false }; }
+    if (admin.uid === AUTH.user.uid && (admin.es || Date.now() - admin.t < 60000)) return admin.es;
+    // Se renueva el "pase" de la sesión: si la cuenta verificó su correo después de
+    // entrar, el pase viejo todavía dice "no verificado" y las reglas lo rechazarían.
+    try { await AUTH.user.getIdToken(true); } catch {}
+    try { await fs.collection("reportes").orderBy("fecha", "desc").limit(1).get(); admin = { uid: AUTH.user.uid, es: true, t: Date.now() }; }
+    catch { admin = { uid: AUTH.user.uid, es: false, t: Date.now() }; }
     return admin.es;
   }
 

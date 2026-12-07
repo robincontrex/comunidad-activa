@@ -367,6 +367,8 @@ V[""] = () => {
       <a class="accion p-agua deco-flor" href="#/reportar"><span class="tile c-azu">${icon("mappin")}</span><div><h3>${T("reportar")}</h3><p>${T("reportarSub")}</p></div></a>
     </div>
 
+    ${DB.esAdmin() ? `<div style="height:14px"></div><a class="card fila" href="#/admin"><span class="tile c-mor">${icon("shieldcheck")}</span>
+        <div class="cuerpo"><h3>Panel de administración</h3><p>Ver los reportes de todos y cambiar su estado</p></div>${icon("right")}</a>` : ""}
     <div style="height:14px"></div>
     ${a ? `<a class="card grad fila deco-flor" href="#/acompaname"><span class="tile">${icon("navigation")}</span>
         <div class="cuerpo"><h3>Trayecto en curso</h3><p>Llegada estimada ${hora(a.fin)} · ${esc(a.contacto.nombre)} está al pendiente</p></div>${icon("right")}</a>`
@@ -1227,6 +1229,7 @@ function render() {
   });
   ACCESIBLE.aplicar(prefs());
   document.getElementById("fab-asistente").hidden = ruta !== "apoyo";
+  if (ruta === "" && AUTH.listo && !DB.esAdmin()) DB.verificarAdmin().then(es => { if (es && /^#?\/?$/.test(location.hash)) render(); });
   if (ACCESIBLE.activo() && ruta !== "sos") setTimeout(() => ACCESIBLE.leerPantalla(), 350);
 }
 // Salir: cierra la sesión y sale de la app hacia una página neutral

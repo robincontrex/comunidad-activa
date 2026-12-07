@@ -50,7 +50,7 @@ const AUTH = (() => {
   }
   async function entrar(email, pass) { const c = await auth.signInWithEmailAndPassword(email, pass); st.user = c.user; return c.user; }
   async function reenviar() { if (auth?.currentUser) await auth.currentUser.sendEmailVerification(); }
-  async function recargar() { if (auth?.currentUser) { await auth.currentUser.reload(); st.user = auth.currentUser; } return st.user; }
+  async function recargar() { if (auth?.currentUser) { await auth.currentUser.reload(); if (auth.currentUser.emailVerified) { try { await auth.currentUser.getIdToken(true); } catch {} } st.user = auth.currentUser; } return st.user; }
   async function recuperar(email) { await auth.sendPasswordResetEmail(email); }
   async function salir() { if (auth) await auth.signOut(); st.user = null; }
 
