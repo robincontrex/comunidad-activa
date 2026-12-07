@@ -1157,6 +1157,7 @@ V["perfil"] = () => {
       ${item({ icono: "trash", color: "sos", titulo: "Borrar todos mis datos", sub: "Perfil, contactos y reportes de este celular", attrs: 'id="pf-b"' })}
       ${AUTH.user ? item({ icono: "logout", color: "gri", titulo: "Cerrar sesión", sub: AUTH.user.email, attrs: 'id="pf-salir"' }) : ""}
     </div>
+    ${AUTH.user ? `<p class="t3" id="pf-tipo" style="text-align:center;margin-top:10px">Tipo de cuenta: ${DB.esAdmin() ? "Administración" : "Usuario"} · ${esc(AUTH.user.email)} · correo ${AUTH.user.emailVerified ? "verificado" : "sin verificar"}${!DB.esAdmin() && DB.info().err && DB.info().err !== "permission-denied" ? " · " + esc(DB.info().err) : ""}</p>` : ""}
     <p class="t3" style="text-align:center">Comunidad Activa · prototipo escolar · Cuernavaca, Morelos</p>
   </div>`;
 };
@@ -1169,7 +1170,7 @@ V["perfil"].despues = () => {
     store.set("contactos", [...contactos(), { nombre: n, tel: t }]); toast("Contacto agregado"); render();
   };
   $app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const cs = contactos(); cs.splice(b.dataset.q, 1); store.set("contactos", cs); render(); });
-  if (!DB.esAdmin()) DB.verificarAdmin().then(es => { if (es && location.hash.startsWith("#/perfil")) render(); });
+  if (!DB.esAdmin()) DB.verificarAdmin().then(es => { if (!location.hash.startsWith("#/perfil")) return; if (es) render(); else { const t = document.getElementById("pf-tipo"), e = DB.info().err; if (t && e && e !== "permission-denied") t.textContent += " · " + e; } });
   document.getElementById("pf-anon").onchange = e => { store.set("prefs", { ...prefs(), anonimo: e.target.checked }); toast(e.target.checked ? "Tus reportes serán anónimos" : "Tus reportes incluirán tu nombre"); };
   $app.querySelectorAll("[data-letra]").forEach(b => b.onclick = () => { store.set("prefs", { ...prefs(), letra: b.dataset.letra }); render(); });
   document.getElementById("pf-con").onchange = e => { store.set("prefs", { ...prefs(), contraste: e.target.checked }); render(); };

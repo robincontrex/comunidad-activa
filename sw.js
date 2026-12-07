@@ -1,6 +1,6 @@
 // Service worker: guarda la app para que abra aunque no haya internet.
 // Cambia la versión cada vez que publiquen cambios.
-const VERSION = "ca-v32";
+const VERSION = "ca-v33";
 const ARCHIVOS = ["./", "index.html", "styles.css", "app.js", "data.js", "icons.js", "lugares-base.js", "lugares.js", "google-config.js", "google.js", "avisos.js", "firebase-config.js", "auth.js", "db.js", "idiomas.js", "accesibilidad.js", "calles.json", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png"];
 
 self.addEventListener("install", e => {

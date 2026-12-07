@@ -30,7 +30,7 @@ const DB = (() => {
     // entrar, el pase viejo todavía dice "no verificado" y las reglas lo rechazarían.
     try { await AUTH.user.getIdToken(true); } catch {}
     try { await fs.collection("reportes").orderBy("fecha", "desc").limit(1).get(); admin = { uid: AUTH.user.uid, es: true, t: Date.now() }; }
-    catch { admin = { uid: AUTH.user.uid, es: false, t: Date.now() }; }
+    catch (e) { admin = { uid: AUTH.user.uid, es: false, t: Date.now(), err: e?.code || String(e?.message || e) }; }
     return admin.es;
   }
 
@@ -72,5 +72,6 @@ const DB = (() => {
     await fs.collection("reportes").doc(id).delete();
   }
 
-  return { listo, esAdmin, verificarAdmin, guardar, mios, todos, cambiarEstado, borrar };
+  const info = () => ({ ...admin });
+  return { info, listo, esAdmin, verificarAdmin, guardar, mios, todos, cambiarEstado, borrar };
 })();
