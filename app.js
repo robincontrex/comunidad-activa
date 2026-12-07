@@ -264,14 +264,16 @@ V[""] = () => {
   return `
   <section class="hero">
     <div class="hero-top">
-      <span class="chip-ubic">${icon("mappin", "s")}${esc(p.colonia ? p.colonia + ", Cuernavaca" : DATA.ciudad)}</span>
+      <a class="hero-user" href="#/perfil" aria-label="Mi perfil">
+        <span class="hero-avatar">${avatar(44)}</span>
+        <span><b>${esc(p.nombre || "Mi perfil")}</b><small>${icon("mappin", "s")}${esc(p.colonia ? p.colonia + ", Cuernavaca" : DATA.ciudad)}</small></span>
+      </a>
       <div class="hero-acciones">
         <a class="btn-hero icono" href="#/alertas" aria-label="Avisos">${icon("bell", "s")}</a>
-        <a class="btn-hero icono" href="#/perfil" aria-label="Mi perfil" style="padding:0;overflow:hidden">${avatar(38)}</a>
         <button class="btn-hero" data-salir aria-label="Salida rápida">${icon("logout", "s")}Salir</button>
       </div>
     </div>
-    <h1>${saludo()}${p.nombre ? ", " + esc(p.nombre) : ""}</h1>
+    <h1>${saludo()}${p.nombre ? ", " + esc(p.nombre.trim().split(/\s+/)[0]) : ""}</h1>
     <p>${T("queNecesitasHoy")}</p>
   </section>
 
@@ -283,15 +285,15 @@ V[""] = () => {
   <div class="cont">
     <div class="seccion-tit"><h2>${T("queNecesitas")}</h2></div>
     <div class="grid2">
-      <a class="accion" href="#/riesgo"><span class="tile c-nar">${icon("alert")}</span><div><h3>${T("enRiesgo")}</h3><p>${T("enRiesgoSub")}</p></div></a>
-      <a class="accion" href="#/reportar"><span class="tile c-azu">${icon("mappin")}</span><div><h3>${T("reportar")}</h3><p>${T("reportarSub")}</p></div></a>
-      <a class="accion" href="#/apoyo" style="grid-column:1/-1;min-height:0"><span class="tile c-mor">${icon("heart")}</span><div><h3>${T("apoyo")}</h3><p>${T("apoyoSub")}</p></div></a>
+      <a class="accion p-durazno deco-estrella" href="#/riesgo"><span class="tile c-nar">${icon("alert")}</span><div><h3>${T("enRiesgo")}</h3><p>${T("enRiesgoSub")}</p></div></a>
+      <a class="accion p-agua deco-flor" href="#/reportar"><span class="tile c-azu">${icon("mappin")}</span><div><h3>${T("reportar")}</h3><p>${T("reportarSub")}</p></div></a>
+      <a class="accion p-rosa deco-asterisco" href="#/apoyo" style="grid-column:1/-1;min-height:0"><span class="tile c-mor">${icon("heart")}</span><div><h3>${T("apoyo")}</h3><p>${T("apoyoSub")}</p></div></a>
     </div>
 
     <div style="height:14px"></div>
-    ${a ? `<a class="card grad fila" href="#/acompaname"><span class="tile" style="background:rgba(255,255,255,.18);color:#fff">${icon("navigation")}</span>
+    ${a ? `<a class="card grad fila deco-flor" href="#/acompaname"><span class="tile">${icon("navigation")}</span>
         <div class="cuerpo"><h3>Trayecto en curso</h3><p>Llegada estimada ${hora(a.fin)} · ${esc(a.contacto.nombre)} está al pendiente</p></div>${icon("right")}</a>`
-      : `<a class="card grad fila" href="#/acompaname"><span class="tile" style="background:rgba(255,255,255,.18);color:#fff">${icon("footprints")}</span>
+      : `<a class="card grad fila deco-flor" href="#/acompaname"><span class="tile">${icon("footprints")}</span>
         <div class="cuerpo"><h3>Acompáñame</h3><p>¿Vas a algún lugar? Avisa tu ruta a alguien de confianza</p></div>${icon("right")}</a>`}
 
     <div class="seccion-tit"><h2>Mis reportes</h2><a href="#/mis-reportes">Ver todos</a></div>
@@ -1037,7 +1039,8 @@ function render() {
   document.querySelectorAll(".tabbar [data-tab]").forEach(a => {
     a.classList.toggle("on", a.dataset.tab === ruta);
     const k = { "": "inicio", mapa: "mapa", comunidad: "comunidad", perfil: "perfil" }[a.dataset.tab];
-    a.innerHTML = `<span class="ti">${icon(a.dataset.icono)}</span>${T(k)}`;
+    a.innerHTML = `<span class="ti">${icon(a.dataset.icono)}</span><span class="tl">${T(k)}</span>`;
+    a.setAttribute("aria-label", T(k));
   });
   ACCESIBLE.aplicar(prefs());
   if (ACCESIBLE.activo() && ruta !== "sos") setTimeout(() => ACCESIBLE.leerPantalla(), 350);
