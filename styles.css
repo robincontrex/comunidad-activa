@@ -549,3 +549,10 @@ label[for="pf-foto"] > span:last-child, label[for="ob-foto"] > span:last-child {
 
 /* Barra inferior con 4 botones: Inicio, Mapa, SOS, Perfil */
 .tabbar, body .tabbar { grid-template-columns: repeat(4, 1fr); width: min(300px, calc(100% - 32px)); }
+
+/* Barra inferior: botones repartidos y centrados (no depende del número de botones) */
+.tabbar, body .tabbar { display: flex; justify-content: space-evenly; align-items: center; gap: 4px; width: min(320px, calc(100% - 32px)); }
+.tabbar a { flex: 1 1 0; max-width: 76px; }
+.tabbar .tab-sos { flex: 0 0 auto; max-width: none; }
+.tabbar a, .tabbar .tab-sos { flex: 1 1 0; max-width: none; }
+.tabbar .tab-sos span { margin: 0 auto; }
