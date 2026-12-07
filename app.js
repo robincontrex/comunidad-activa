@@ -683,14 +683,11 @@ V["mis-reportes"] = () => {
       ${r.foto ? `<img src="${r.foto}" alt="Foto del reporte" style="width:100%;border-radius:14px;margin-bottom:10px">` : ""}
       ${r.estado >= 2 ? aviso(r.estado === 3 ? "ver" : "info", r.estado === 3 ? "check" : "send", r.estado === 3 ? `<b>Tu reporte fue atendido.</b> ¡Gracias por participar!` : `Canalizado a <b>${DATA.areasCanalizacion[r.cat]}</b>`) : ""}
       <div class="btns" style="margin-top:4px">
-        ${r.estado < 3 ? `<button class="btn sec chico" data-av="${i}">${icon("sparkles", "s")}Simular respuesta</button>` : ""}
         <button class="btn fantasma chico" data-del="${i}">${icon("trash", "s")}Eliminar</button>
       </div></div>`).join("")}
-    ${rs.length ? `<p class="t3">“Simular respuesta” representa lo que haría el municipio desde su panel. En la versión real, la institución actualiza el estado.</p>` : ""}
   </div>`;
 };
 V["mis-reportes"].despues = () => {
-  $app.querySelectorAll("[data-av]").forEach(b => b.onclick = () => { const rs = store.get("reportes", []), r = rs[b.dataset.av]; r.estado = Math.min(3, r.estado + 1); (r.historial ||= []).push(Date.now()); store.set("reportes", rs); toast("Estado: " + DATA.estadosReporte[r.estado]); render(); });
   $app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if (!confirm("¿Eliminar este reporte?")) return; const rs = store.get("reportes", []); rs.splice(b.dataset.del, 1); store.set("reportes", rs); render(); });
 };
 
