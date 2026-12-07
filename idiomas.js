@@ -23,6 +23,7 @@ const TEXTOS = {
   mapa: { es: "Mapa" },
   comunidad: { es: "Comunidad" },
   perfil: { es: "Perfil" },
+  reportes: { es: "Reportes" },
   queNecesitas: { es: "¿Qué necesitas?" },
   queNecesitasHoy: { es: "¿Qué necesitas hoy?" },
   botonEmergencia: { es: "Botón de emergencia" },

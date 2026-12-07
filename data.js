@@ -59,10 +59,9 @@ const DATA = {
 
   // Flujo guiado de "Necesito apoyo"
   situaciones: [
-    { id: "violencia", texto: "Estoy viviendo violencia", sub: "En casa, en pareja, en la calle o en línea", icono: "shield", tipos: ["violencia", "mujeres", "juridico", "psicologico"] },
+    { id: "violencia", texto: "Estoy viviendo violencia", sub: "En casa, en la familia, en pareja, en la calle o en línea", icono: "shield", tipos: ["violencia", "mujeres", "juridico", "psicologico", "familia"] },
     { id: "emocional", texto: "Me siento muy mal emocionalmente", sub: "Tristeza, ansiedad, crisis", icono: "brain", tipos: ["psicologico", "jovenes"] },
     { id: "consumo", texto: "Tengo un problema con alcohol u otras sustancias", sub: "Para mí o alguien cercano", icono: "pill", tipos: ["consumo", "psicologico"] },
-    { id: "familia", texto: "Hay conflictos fuertes en mi familia", sub: "Peleas, maltrato, separación", icono: "home", tipos: ["familia", "psicologico", "juridico"] },
     { id: "otra", texto: "Quiero ayudar a otra persona", sub: "Sé de alguien que lo necesita", icono: "users", tipos: ["violencia", "psicologico", "consumo"] },
   ],
   necesidades: [
@@ -213,7 +212,8 @@ const DATA = {
   ],
 
   // ---------------- Comunidad ----------------
-  colonias: ["Centro", "Chapultepec", "Lomas de Cortés", "Lomas de la Selva", "Ocotepec", "Antonio Barona", "Flores Magón", "Satélite", "Tlaltenango", "Buenavista", "Vista Hermosa", "Acapantzingo", "Tulipanes", "La Pradera", "Las Delicias", "Santa María Ahuacatitlán", "Otra"],
+  // Colonias de Cuernavaca (OpenStreetMap + colonias del informe de la SEPRAC) para el autocompletado
+  colonias: ["5° Fraccionamiento", "Acapantzingo", "Ahuatepec", "Alta Vista", "Altavista", "Ampliación Maravillas", "Antonio Barona", "Antonio Barona 1ª Sección", "Base Tranquilidad", "Bellavista", "Bosques del Miraval", "Buena Vista", "Buenavista", "Bugambilias", "Calera Poniente", "Carolina", "Centro", "Cerritos de Garcia", "Chamilpa", "Chapultepec", "Chipitlán", "Ciudad Chapultepec", "Club de Golf de Cuernavaca", "Colonia Los Pinos", "Condominio Acali", "Condominio El Tarian", "Condominio Guacamayas", "Conjunto Urbano Campo Verde", "Constitución", "Delicias", "El Castillo", "El Empleado", "El Vergel", "Electricistas", "Fracc. Junto Al Río", "Fraccionamiento Alegría", "Fraccionamiento Burgos", "Fraccionamiento Limoneros", "Fraccionamiento Los Soles", "Fraccionamiento Sumiya", "Gualupita", "Hacienda de los Casillas", "INFONAVIT Lomas de Cortés", "Jacarandas", "Jardín Tetela", "Jardines de la Hacienda 1ra Sección", "Jardines de la Hacienda 2da Sección", "Jardines de Reforma", "Jardines de Tlaltenango", "Jiquilpan", "José G. Parres", "Joya de los Jilgueros", "Klosters Sumiya", "La Huizachera", "La Laja", "La Parota", "La Pradera", "La Unión", "Las Canteras", "Las Delicias", "Las Fincas", "Las Granjas", "Las Palmas", "Lázaro Cárdenas", "Lienzo del Charro", "Lomas de Ahuatlán", "Lomas de Cortés", "Lomas de la Selva", "Lomas de la Selva Oriente", "Lomas de Mejía", "Lomas de Santa Clara", "Lomas de Tzompantle", "Lomas Tetela", "Los Faroles", "Los Lirios", "Los Pilares", "Los Presidentes", "Maravillas", "Margaritas", "Miraval", "Morelos", "Nogales", "Ocotepec", "Palmira", "Paraíso", "Potrero Verde", "Prados de Cuernavaca", "Primavera", "Pueblo Viejo", "Puente Blanco", "Puerta del Sol", "Punta Verde", "Quintana Roo", "Ramón Hernández Navarro", "Real Hacienda San José", "Real Los Colorines", "Recursos Hidráulicos", "Reforma", "Revolución", "Ricardo Flores Magón", "Rincón del Valle", "Rinconada Del Artista", "Rinconada del Carmen", "San Cristóbal", "San Jerónimo", "San Miguel Acapantzingo", "Santa María Ahuacatitlán", "Santa Úrsula", "Satélite", "Teopanzolco", "Tetela Del Monte", "Tezontepec", "Tlaltenango", "Tlatepexco", "Tres de Mayo", "Tulipanes", "Unidad Habitacional Tlahuá", "Vicente Estrada Cajigal", "Villa Real", "Villa Santiago", "Villas del Lago", "Vista Hermosa", "Xicapan", "Zodíaco"],
   encuesta: {
     pregunta: "¿Cuál consideras que es el principal problema de seguridad de tu colonia?",
     opciones: ["Falta de iluminación", "Robos", "Violencia en espacios públicos", "Consumo de sustancias", "Calles en mal estado"],

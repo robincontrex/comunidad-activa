@@ -27,6 +27,11 @@ function avatar(tam = 40) {
   return f ? `<img src="${f}" alt="Foto de perfil" style="width:${tam}px;height:${tam}px;border-radius:50%;object-fit:cover;display:block">`
     : `<span style="width:${tam}px;height:${tam}px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);font-weight:800">${esc(n)}</span>`;
 }
+// Campo de colonia con autocompletado (escribes y aparecen sugerencias)
+function campoColonia(id, valor = "", extra = "") {
+  return `<input id="${id}" list="dl-colonias" autocomplete="off" autocapitalize="words" value="${esc(valor)}" placeholder="Escribe tu colonia…" ${extra}>
+    <datalist id="dl-colonias">${DATA.colonias.map(c => `<option value="${esc(c)}"></option>`).join("")}</datalist>`;
+}
 function leerFoto(file, tam, cb) {
   const img = new Image();
   img.onload = () => {
@@ -166,7 +171,7 @@ V["bienvenida"] = () => {
     <label class="et" for="ob-nombre">¿Cómo te llamas? <span class="t3">(opcional)</span></label>
     <input id="ob-nombre" value="${esc(p.nombre)}" placeholder="Tu nombre" autocomplete="given-name">
     <label class="et" for="ob-col">Tu colonia</label>
-    <select id="ob-col"><option value="">Elige tu colonia</option>${DATA.colonias.map(c => `<option ${c === p.colonia ? "selected" : ""}>${c}</option>`).join("")}</select>
+    ${campoColonia("ob-col", p.colonia)}
     <label class="et">Contacto de confianza</label>
     <p class="t3" style="margin-top:-2px">Recibirá tu ubicación por WhatsApp si activas una alerta.</p>
     <input id="ob-cn" placeholder="Nombre (ej. Mamá)" style="margin-bottom:8px">
@@ -183,7 +188,7 @@ V["bienvenida"].despues = () => {
   const fin = () => { store.set("onb", true); location.replace("#/"); render(); };
   document.getElementById("ob-foto").onchange = e => { const f = e.target.files[0]; if (f) leerFoto(f, 256, d => { store.set("foto", d); const n = document.getElementById("ob-nombre").value; render(); document.getElementById("ob-nombre").value = n; }); };
   document.getElementById("onb-fin").onclick = () => {
-    store.set("perfil", { nombre: document.getElementById("ob-nombre").value.trim(), colonia: document.getElementById("ob-col").value });
+    store.set("perfil", { nombre: document.getElementById("ob-nombre").value.trim(), colonia: document.getElementById("ob-col").value.trim() });
     const n = document.getElementById("ob-cn").value.trim(), t = document.getElementById("ob-ct").value.replace(/\D/g, "");
     if (n && t.length === 10) store.set("contactos", [...contactos(), { nombre: n, tel: t }]);
     else if (n || t) return toast("Revisa el contacto: nombre y 10 dígitos");
@@ -277,10 +282,7 @@ V[""] = () => {
     <p>${T("queNecesitasHoy")}</p>
   </section>
 
-  <div class="sos-card">
-    <button class="sos-btn" id="sos-home" aria-label="Botón de emergencia: mantén presionado"><span class="nucleo"><b>SOS</b><small>${T("mantenPresionado")}</small></span></button>
-    <div class="txt"><h3>${T("botonEmergencia")}</h3><p>${T("botonEmergenciaSub")}</p></div>
-  </div>
+
 
   <div class="cont">
     <div class="seccion-tit"><h2>${T("queNecesitas")}</h2></div>
@@ -305,7 +307,6 @@ V[""] = () => {
     <p class="t3" style="text-align:center;margin-top:18px">Comunidad Activa es un medio complementario y no sustituye al 911.</p>
   </div>`;
 };
-V[""].despues = () => activarBotonSOS(document.getElementById("sos-home"));
 async function cargarAvisos() {
   const u = store.get("ultimaUbic", null) || DATA.centroMapa, pr = prefs().alertas;
   const [c, s] = await Promise.all([AVISOS.clima(u.lat, u.lng).catch(() => null), AVISOS.sismos(u.lat, u.lng).catch(() => null)]);
@@ -409,7 +410,7 @@ V["riesgo"] = () => `
     <div class="lista">
       ${item({ href: "#/acompaname", icono: "footprints", color: "p", titulo: "Acompáñame", sub: "Voy a algún lugar y quiero que alguien sepa mi ruta" })}
       ${item({ icono: "send", color: "nar", titulo: "Avisar a mi contacto de confianza", sub: "Le mando mi ubicación por WhatsApp", attrs: 'id="r-avisar"' })}
-      ${item({ href: "#/mapa", icono: "locate", color: "azu", titulo: "Lugares seguros cerca", sub: "Policía, hospitales y servicios con su nombre real" })}
+      ${item({ href: "#/mapa", icono: "alert", color: "azu", titulo: "Ver zonas de peligro", sub: "Colonias con más delitos en Cuernavaca" })}
       ${item({ href: "tel:911", icono: "phone", color: "sos", titulo: "Llamar al 911", sub: "Si el riesgo aumenta, no esperes" })}
       ${item({ href: "#/apoyo", icono: "heart", color: "mor", titulo: "Opciones de apoyo", sub: "Hablar con alguien, orientación, atención por violencia" })}
     </div>
@@ -509,7 +510,7 @@ V["reportar"] = () => {
       <label class="et">1. ¿Dónde?</label>
       <div id="mini" class="mini-mapa"></div>
       <p class="t3" id="rp-ubtxt" style="margin-top:6px">${icon("locate", "s")} Buscando tu ubicación… puedes mover el pin.</p>
-      <select id="rp-col" required><option value="">Colonia</option>${DATA.colonias.map(c => `<option ${c === p.colonia ? "selected" : ""}>${c}</option>`).join("")}</select>
+      ${campoColonia("rp-col", p.colonia)}
       <input id="rp-ref" style="margin-top:8px" placeholder="Calle o referencia (ej. frente a la primaria)">
 
       <label class="et" for="rp-desc">2. Describe la situación</label>
@@ -521,7 +522,7 @@ V["reportar"] = () => {
       <input id="rp-foto" type="file" accept="image/*" capture="environment" hidden>
       <img id="rp-prev" alt="" style="display:none;width:100%;border-radius:14px;margin-top:8px">
 
-      <div class="card fila" style="margin-top:16px"><div class="cuerpo"><h3>Enviar de forma anónima</h3><p>Tu nombre no se incluye en el reporte</p></div><label class="switch"><input type="checkbox" id="rp-anon" checked><span></span></label></div>
+      <div class="card fila" style="margin-top:16px"><div class="cuerpo"><h3>Enviar de forma anónima</h3><p>Tu nombre no se incluye en el reporte</p></div><label class="switch"><input type="checkbox" id="rp-anon" ${prefs().anonimo !== false ? "checked" : ""}><span></span></label></div>
       <button class="btn bloque" type="submit" style="margin-top:6px">${icon("send", "s")}Enviar reporte</button>
     </form>
     <p class="t3" style="margin-top:12px">Un <b>reporte ciudadano</b> no es un <b>delito confirmado</b>. Así evitamos difundir información incorrecta o estigmatizar zonas.</p>
@@ -562,7 +563,7 @@ V["reportar"].despues = async () => {
     rep.cat = rep.cat || "ciudadano";
     const rs = store.get("reportes", []);
     const folio = `CA-${new Date().getFullYear()}-${String(Math.floor(10000 + Math.random() * 90000))}`;
-    const r = { folio, fecha: Date.now(), cat: rep.cat, colonia: document.getElementById("rp-col").value, referencia: document.getElementById("rp-ref").value.trim(),
+    const r = { folio, fecha: Date.now(), cat: rep.cat, colonia: document.getElementById("rp-col").value.trim(), referencia: document.getElementById("rp-ref").value.trim(),
       descripcion: document.getElementById("rp-desc").value.trim(), ubic: rep.ubic, foto: rep.foto, anonimo: document.getElementById("rp-anon").checked, estado: 0, historial: [Date.now()] };
     rs.unshift(r);
     if (!store.set("reportes", rs)) { r.foto = null; store.set("reportes", rs); }
@@ -647,100 +648,38 @@ function pinIcon(color, ico) {
   return L.divIcon({ className: "", html: `<div class="pin" style="background:${color}">${icon(ico)}</div>`, iconSize: [34, 34], iconAnchor: [17, 34], popupAnchor: [0, -32] });
 }
 V["mapa"] = () => `
-  <header class="appbar"><div class="titulo" style="padding-left:6px">Cerca de ti</div><button class="salir" data-salir>${icon("logout", "s")}Salir</button></header>
-  <div class="cont">
-    <div class="chips">${[["todos", "Todos", "map"], ["zonas", "Zonas de peligro", "alert"], ...Object.entries(DATA.tiposLugar).map(([k, t]) => [k, t.nombre, t.icono]), ["reportes", "Mis reportes", "file"]]
-      .map(([k, n, i]) => `<button class="chip-sel ${mapaEstado.filtro === k ? "on" : ""}" data-f="${k}">${icon(i, "s")}${n}</button>`).join("")}</div>
-  </div>
+  <header class="appbar"><div class="titulo" style="padding-left:6px">Zonas de peligro</div><button class="salir" data-salir>${icon("logout", "s")}Salir</button></header>
   <div class="cont" style="margin-bottom:8px"><div class="leyenda" style="display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--tinta-2)">
-    <span><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#dc2626;margin-right:4px"></i>Zona de peligro muy alta</span>
+    <span><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#dc2626;margin-right:4px"></i>Muy alta</span>
     <span><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#ea580c;margin-right:4px"></i>Alta</span>
     <span><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#d97706;margin-right:4px"></i>Media</span></div></div>
   <div class="mapa-wrap"><div id="mapa"></div><button class="mapa-btn" id="mp-yo" aria-label="Centrar en mi ubicación">${icon("locate")}</button></div>
-  <div class="cont"><div id="mp-estado"></div><div id="mp-lista"></div></div>`;
+  <div class="cont"><div id="mp-estado" style="margin-top:12px"></div>${listaZonas()}</div>`;
 V["mapa"].despues = async () => {
-  $app.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { mapaEstado.filtro = b.dataset.f; $app.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("on", x === b)); pintarLugares(); });
   const c = DATA.centroMapa;
   if (typeof L !== "undefined") {
-    mapa = L.map("mapa", { zoomControl: false }).setView([c.lat, c.lng], c.zoom);
+    mapa = L.map("mapa", { zoomControl: false }).setView([c.lat, c.lng], 13);
     capaBase().addTo(mapa);
     pintarZonas();
-    capaLugares = L.layerGroup().addTo(mapa);
     setTimeout(() => mapa && mapa.invalidateSize(), 120);
-  } else document.getElementById("mapa").innerHTML = `<div style="padding:16px">${aviso("nar", "wifi", "El mapa necesita internet para cargar. Abajo verás la lista de lugares.")}</div>`;
-  document.getElementById("mp-yo").onclick = () => buscarLugares(true);
-  await buscarLugares(false);
+  } else document.getElementById("mapa").innerHTML = `<div style="padding:16px">${aviso("nar", "wifi", "El mapa necesita internet para cargar. Abajo está la lista de zonas.")}</div>`;
+  let pinYo = null;
+  const ubicar = async () => {
+    const u = await ubicacion();
+    const est = document.getElementById("mp-estado"); if (!est) return;
+    if (!u) { est.innerHTML = ""; return; }
+    if (mapa) {
+      if (pinYo) pinYo.remove();
+      pinYo = L.marker([u.lat, u.lng], { icon: L.divIcon({ className: "", html: '<div class="pin-yo"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(mapa).bindPopup("Estás aquí");
+      mapa.setView([u.lat, u.lng], 14);
+    }
+    const z = zonaDe(u);
+    est.innerHTML = z ? aviso("sos", "alert", `<b>Estás en o cerca de una zona de peligro: ${esc(z.nombre)}</b> (${z.delitos} delitos en ${Z().periodo}). Mantente alerta y considera activar <a href="#/acompaname"><b>Acompáñame</b></a>.`)
+      : aviso("ver", "shieldcheck", "No estás dentro de ninguna de las zonas con más delitos.");
+  };
+  document.getElementById("mp-yo").onclick = ubicar;
+  ubicar();
 };
-async function buscarLugares() {
-  const est = document.getElementById("mp-estado");
-  if (!est) return;
-  const ponerLugares = (ls, yo) => { mapaEstado.lugares = ls.map(l => ({ ...l, d: distKm(yo, l) })).sort((a, b) => a.d - b.d); };
-  // 1) Al instante: lugares reales guardados
-  let yo = store.get("ultimaUbic", null) || { ...DATA.centroMapa }, aprox = !store.get("ultimaUbic", null);
-  mapaEstado.yo = yo; ponerLugares(LUGARES.base(), yo); pintarLugares();
-  est.innerHTML = `<div class="cargando"><span class="spinner"></span>Buscando tu ubicación…</div>`;
-  // 2) Ubicación real
-  const u = await ubicacion();
-  if (!document.getElementById("mp-estado")) return;
-  if (u) { yo = u; aprox = false; }
-  mapaEstado.yo = yo; ponerLugares(LUGARES.base(), yo);
-  if (mapa) {
-    mapa.setView([yo.lat, yo.lng], 14);
-    if (!aprox) L.marker([yo.lat, yo.lng], { icon: L.divIcon({ className: "", html: '<div class="pin-yo"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(capaLugares).bindPopup("Estás aquí");
-  }
-  pintarLugares();
-  const zona = !aprox && zonaDe(yo);
-  const avisoZona = zona ? aviso("sos", "alert", `<b>Estás en o cerca de una zona de peligro: ${esc(zona.nombre)}</b> (${zona.delitos} delitos en ${Z().periodo}). Mantente alerta y considera activar <a href="#/acompaname"><b>Acompáñame</b></a>.`) : "";
-  const fuentes = () => "OpenStreetMap" + (mapaEstado.lugares.some(l => l.fuente === "google") ? " y Google" : "");
-  const pie = extra => `<p class="t3" style="margin:12px 0 4px">${icon("check", "s")} ${mapaEstado.lugares.filter(l => l.d <= 10).length} lugares reales a menos de 10 km ${aprox ? "del centro de Cuernavaca (activa tu ubicación para ordenar por cercanía)" : "de ti"} · Datos: ${fuentes()}${extra}</p>`;
-  est.innerHTML = avisoZona + pie(" · actualizando…");
-  // 3) Actualización en vivo: Google (si hay clave) y OpenStreetMap
-  const [g, vivos] = await Promise.all([GOOGLE.lugares(yo.lat, yo.lng).catch(() => null), LUGARES.vivo(yo.lat, yo.lng)]);
-  if (!document.getElementById("mp-estado")) return;
-  let todos = LUGARES.base();
-  if (vivos) todos = LUGARES.unirCerca(todos, vivos);
-  if (g) todos = LUGARES.unirCerca(todos, g);
-  ponerLugares(todos, yo); pintarLugares();
-  est.innerHTML = avisoZona + pie(vivos || g ? " · actualizado en vivo" : "");
-}
-function pintarLugares() {
-  const lista = document.getElementById("mp-lista");
-  if (!lista) return;
-  const f = mapaEstado.filtro;
-  if (capaLugares) capaLugares.eachLayer(l => { if (l.options.lugar) capaLugares.removeLayer(l); });
-
-  if (f === "zonas") { lista.innerHTML = listaZonas(); return; }
-  if (f === "reportes") {
-    const rs = store.get("reportes", []).filter(r => r.ubic);
-    rs.forEach(r => mapa && L.marker([r.ubic.lat, r.ubic.lng], { icon: pinIcon("#f07a00", catDe(r.cat).icono), lugar: true }).addTo(capaLugares).bindPopup(`<b>${esc(catDe(r.cat).nombre)}</b><br>${esc(r.folio)} · ${DATA.estadosReporte[r.estado]}`));
-    lista.innerHTML = rs.length ? `<div class="lista">${rs.map(r => item({ href: "#/mis-reportes", icono: catDe(r.cat).icono, color: "nar", titulo: catDe(r.cat).nombre, sub: `${r.folio} · ${DATA.estadosReporte[r.estado]}` })).join("")}</div>`
-      : `<div class="vacio"><p>No tienes reportes con ubicación.</p><a class="btn sec" href="#/reportar">Hacer un reporte</a></div>`;
-    return;
-  }
-  let ls = mapaEstado.lugares.filter(l => f === "todos" || l.tipo === f);
-  if (f === "hospital" || f === "clinic") ls = [...ls].sort((a, b) => (DATA.accesoSalud[a.acceso]?.orden ?? 9) - (DATA.accesoSalud[b.acceso]?.orden ?? 9) || a.d - b.d);
-  ls.forEach(l => {
-    const t = DATA.tiposLugar[l.tipo];
-    if (mapa && l.fuente !== "google") L.marker([l.lat, l.lng], { icon: pinIcon(t.color, l.sub === "Centro de mando C5" ? "radio" : t.icono), lugar: true }).addTo(capaLugares)
-      .bindPopup(`<b>${esc(l.nombre)}</b><br>${esc(l.sub || t.nombre)} · ${fmtDist(l.d)}${l.acceso ? "<br>" + DATA.accesoSalud[l.acceso].texto + (l.inst ? " " + l.inst : "") : ""}<br><a href="${rutaA(l.lat, l.lng)}" target="_blank" rel="noopener">Cómo llegar</a>`);
-  });
-  if (!mapaEstado.lugares.length) { lista.innerHTML = ""; return; }
-  const yo = mapaEstado.yo;
-  const masGoogle = { police: ["policía", "Ver más módulos de policía en Google Maps"], hospital: ["hospital público", "Ver más hospitales en Google Maps"], clinic: ["centro de salud", "Ver más centros de salud en Google Maps"], fire_station: ["bomberos", "Ver más estaciones de bomberos"], justicia: ["Fiscalía Morelos", "Ver más oficinas en Google Maps"], social: ["DIF", "Ver más en Google Maps"] }[f];
-  const extra = masGoogle ? `<a class="btn sec bloque" style="margin-bottom:12px" target="_blank" rel="noopener" href="${LUGARES.enGoogleMaps(masGoogle[0], yo.lat, yo.lng)}">${icon("external", "s")}${masGoogle[1]}</a>` : "";
-  const nota = f === "police" ? aviso("info", "info", "OpenStreetMap solo tiene registrados estos puntos de seguridad en la zona. Para ver todos los módulos de policía, usa el botón de Google Maps.")
-    : (f === "hospital" || f === "clinic") ? aviso("ver", "heart", "Primero aparecen los servicios <b>gratuitos para toda la población</b>. No se incluyen hospitales ni clínicas privadas.") : "";
-  if (!ls.length) { lista.innerHTML = `<div class="vacio"><p>No hay lugares de este tipo registrados cerca.</p></div>${extra}`; return; }
-  lista.innerHTML = nota + ls.slice(0, 30).map(l => {
-    const t = DATA.tiposLugar[l.tipo], a = l.acceso && DATA.accesoSalud[l.acceso];
-    return `<div class="card">
-      <div class="fila" style="align-items:flex-start"><span class="tile" style="background:${t.color}1a;color:${t.color}">${icon(l.sub === "Centro de mando C5" ? "radio" : t.icono)}</span>
-        <div class="cuerpo"><h3>${esc(l.nombre)}</h3><p>${esc(l.sub || t.nombre)} · <b>${fmtDist(l.d)}</b>${l.urgencias ? " · Urgencias" : ""}</p>${l.direccion ? `<p>${esc(l.direccion)}</p>` : ""}
-        ${a || l.fuente === "google" ? `<p style="margin-top:6px">${a ? `<span class="chip ${a.color}">${a.texto}${l.inst ? " " + l.inst : ""}</span> ` : ""}${l.fuente === "google" ? `<span class="chip gri">Google</span>` : ""}</p>` : ""}</div></div>
-      <div class="btns">${l.tel ? `<a class="btn chico" href="${telLink(l.tel)}">${icon("phone", "s")}Llamar</a>` : ""}<a class="btn sec chico" target="_blank" rel="noopener" href="${l.url || rutaA(l.lat, l.lng)}">${icon("navigation", "s")}${l.url ? "Ver en Google Maps" : "Cómo llegar"}</a></div>
-    </div>`;
-  }).join("") + extra;
-}
 
 // ---------------- Prevenir ----------------
 V["prevenir"] = () => `
@@ -810,6 +749,8 @@ V["apoyo"] = ([sitId, necId] = []) => {
   if (!sitId) return `${appbar("Necesito apoyo")}
     <div class="intro"><p>No necesitas saber a qué institución acudir. Cuéntanos qué estás viviendo:</p></div>
     <div class="cont">
+      <a class="card grad fila deco-asterisco" href="#/asistente"><span class="tile">${icon("sparkles")}</span>
+        <div class="cuerpo"><h3>Asistente de apoyo</h3><p>Si vives varios tipos de violencia, te ayuda a llegar a la institución con apoyo jurídico adecuada y a preparar tu trámite</p></div>${icon("right")}</a>
       <div class="lista">${DATA.situaciones.filter(s => s.id !== "otra").map(s => item({ href: "#/apoyo/" + s.id, icono: s.icono, color: "mor", titulo: s.texto, sub: s.sub })).join("")}</div>
       <div class="lista">${item({ href: "#/apoyo/directorio", icono: "book", color: "p", titulo: "Directorio completo", sub: "Instituciones en Cuernavaca por tipo de apoyo" })}</div>
       ${notaApoyo()}
@@ -824,7 +765,7 @@ V["apoyo"] = ([sitId, necId] = []) => {
     <div class="cont" style="padding-top:12px">
       <a class="btn sos bloque" href="tel:911" style="height:60px;font-size:1.15rem">${icon("phone")}Llamar al 911</a>
       <div class="lista" style="margin-top:12px">${item({ href: "#/emergencia", icono: "send", color: "nar", titulo: "Avisar a mi contacto de confianza", sub: "Con mi ubicación por WhatsApp" })}
-      ${item({ href: "#/mapa", icono: "locate", color: "azu", titulo: "Lugares seguros cerca", sub: "Policía y hospitales con su nombre real" })}</div>
+      ${item({ href: "#/mapa", icono: "alert", color: "azu", titulo: "Ver zonas de peligro", sub: "Colonias con más delitos en Cuernavaca" })}</div>
       ${aviso("info", "info", "Si puedes, ve a un lugar seguro: con vecinos, un negocio abierto o alguien de confianza.")}
       ${sit.id === "violencia" ? aviso("p", "heart", `También puedes llamar a la <b>Línea de las Mujeres: 079, opción 1</b>. En emergencias transfieren tu llamada al 911.`) : ""}
       ${notaApoyo()}</div>`;
@@ -837,35 +778,99 @@ V["apoyo"] = ([sitId, necId] = []) => {
     ${notaApoyo()}</div>`;
 };
 
-// ---------------- Comunidad ----------------
-V["comunidad"] = () => {
-  const p = perfil();
-  const rsCol = store.get("reportes", []).filter(r => r.colonia === p.colonia).length, props = store.get("propuestas", []);
-  return `<header class="appbar"><div class="titulo" style="padding-left:6px">Comunidad</div><button class="salir" data-salir>${icon("logout", "s")}Salir</button></header>
-  <div class="cont">
-    <div class="card grad">
-      <div class="fila"><span class="tile" style="background:rgba(255,255,255,.18);color:#fff">${icon("home")}</span><div class="cuerpo"><p style="margin:0">Mi colonia</p>
-      <select id="cm-col" style="margin-top:6px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)"><option value="" style="color:#000">Elige tu colonia</option>${DATA.colonias.map(c => `<option style="color:#000" ${c === p.colonia ? "selected" : ""}>${c}</option>`).join("")}</select></div></div>
-    </div>
-    ${p.colonia ? `<div class="grid2">
-      <a class="accion" href="#/mis-reportes" style="min-height:0"><span class="tile c-azu">${icon("file")}</span><div><h3>${rsCol}</h3><p>Tus reportes en ${esc(p.colonia)}</p></div></a>
-      <a class="accion" href="#/alertas" style="min-height:0"><span class="tile c-nar">${icon("bell")}</span><div><h3>Avisos</h3><p>Clima y sismos en vivo</p></div></a>
-    </div>` : ""}
+// ---------------- Asistente de apoyo ----------------
+// Asistente guiado: hace preguntas cortas y, según las respuestas, recomienda
+// la institución con apoyo jurídico más adecuada y prepara un resumen para
+// agilizar el trámite. Funciona sin internet y NO guarda las respuestas.
+const ASIS_PASOS = [
+  { id: "quien", q: "Hola, soy tu asistente de apoyo 💜 Te haré preguntas cortas para conectarte con la institución adecuada. No guardo tus respuestas. ¿Quién vive la situación?",
+    ops: [["yo", "Yo"], ["otra", "Otra persona (amiga, familiar…)"]] },
+  { id: "peligro", q: "¿Hay peligro en este momento?", ops: [["si", "Sí, ahora mismo"], ["no", "No en este momento"]] },
+  { id: "mujer", q: "¿La persona afectada es mujer?", ops: [["si", "Sí"], ["no", "No"], ["nd", "Prefiero no decir"]] },
+  { id: "tipos", multi: true, q: "¿Qué tipos de violencia está viviendo? Puedes elegir varios.",
+    ops: [["fisica", "Física (golpes, empujones)"], ["psicologica", "Psicológica (insultos, amenazas, control)"], ["sexual", "Sexual"],
+          ["economica", "Económica (le quitan o controlan el dinero)"], ["patrimonial", "Patrimonial (rompen o quitan sus cosas o documentos)"], ["digital", "Digital (acoso en redes, difusión de fotos)"]] },
+  { id: "agresor", q: "¿Quién la ejerce?", ops: [["pareja", "Pareja o expareja"], ["familia", "Alguien de la familia"], ["conocido", "Un conocido (escuela, trabajo, vecino)"], ["desconocido", "Una persona desconocida"]] },
+  { id: "menores", q: "¿Hay niñas, niños o adolescentes involucrados o en riesgo?", ops: [["si", "Sí"], ["no", "No"]] },
+  { id: "meta", q: "¿Qué te gustaría hacer primero?", ops: [["juridica", "Orientación jurídica (conocer mis derechos)"], ["denunciar", "Presentar una denuncia"], ["psico", "Atención psicológica"], ["refugio", "Un lugar seguro donde quedarme"], ["nose", "Todavía no lo sé"]] },
+];
+const asis = { paso: 0, r: {}, sel: [], emergencia: false };
+const etiqueta = (pasoId, val) => (ASIS_PASOS.find(p => p.id === pasoId).ops.find(o => o[0] === val) || [, val])[1];
+const inst = nombre => DATA.instituciones.find(i => i.nombre.startsWith(nombre));
 
-    <h2>Propón una idea</h2>
-    <div class="card"><p class="t2" style="font-size:.9rem">¿Qué se podría hacer para prevenir la violencia en tu colonia?</p>
-      <textarea id="cm-prop" placeholder="Ej. Talleres para jóvenes en el parque los sábados"></textarea>
-      <button class="btn bloque" style="margin-top:10px" id="cm-env">${icon("send", "s")}Enviar propuesta</button>
-      ${props.length ? `<p class="t3" style="margin:10px 0 0">Has enviado ${props.length} propuesta(s). ¡Gracias!</p>` : ""}</div>
-
-  </div>`;
+function recomendar(r) {
+  const out = [], add = (i, porque) => { if (i && !out.some(o => o.i === i)) out.push({ i, porque }); };
+  const tipos = r.tipos || [], mujer = r.mujer !== "no", varios = tipos.length >= 2;
+  if (tipos.includes("sexual")) add(inst("Hospital General de Cuernavaca"), "Atención médica gratuita. Acude lo antes posible, de preferencia en las primeras 72 horas.");
+  if (mujer) {
+    add(inst("Centro de Justicia para las Mujeres"), varios ? "Atiende varios tipos de violencia en un solo lugar: asesoría jurídica, atención psicológica y médica, y ahí mismo puedes denunciar." : "Asesoría jurídica, atención psicológica y médica en un solo lugar; ahí mismo puedes denunciar.");
+    add(inst("Línea de las Mujeres"), "Orientación legal y psicológica por teléfono, gratis y las 24 horas. Si hay emergencia, transfieren tu llamada al 911.");
+  }
+  if (r.meta === "denunciar" || tipos.includes("fisica") || tipos.includes("sexual") || !mujer) add(inst("Fiscalía General del Estado de Morelos"), "Para presentar la denuncia y solicitar medidas de protección.");
+  if (mujer && (r.meta === "juridica" || r.meta === "nose" || varios)) add(inst("Instituto de la Mujer"), "Asesoría jurídica gratuita para mujeres.");
+  if (r.menores === "si" || r.agresor === "familia") add(inst("DIF Cuernavaca"), "Protección de niñas, niños y adolescentes y apoyo familiar.");
+  if (r.meta === "psico" || tipos.includes("psicologica")) { add(inst("SYGUE Cuernavaca"), "Atención en salud y género, incluida atención psicológica."); add(inst("Línea de la Vida"), "Apoyo emocional por teléfono, 24 horas."); }
+  return out.slice(0, 4);
+}
+function resumenCaso(r) {
+  const tipos = (r.tipos || []).map(t => etiqueta("tipos", t).split(" (")[0].toLowerCase());
+  return `Solicito orientación por violencia ${tipos.join(", ") || "no especificada"}` +
+    `${r.agresor ? `, ejercida por ${etiqueta("agresor", r.agresor).toLowerCase()}` : ""}.` +
+    `${r.quien === "otra" ? " Pido apoyo para otra persona." : ""}` +
+    `${r.menores === "si" ? " Hay niñas, niños o adolescentes involucrados." : ""}` +
+    ` Me interesa: ${etiqueta("meta", r.meta || "nose").toLowerCase()}.`;
+}
+V["asistente"] = () => {
+  const burbujas = [];
+  ASIS_PASOS.forEach((p, k) => {
+    if (k > asis.paso || (asis.emergencia && k > 1)) return;
+    burbujas.push(`<div class="msg bot">${p.q}</div>`);
+    const v = asis.r[p.id];
+    if (v !== undefined) burbujas.push(`<div class="msg yo">${Array.isArray(v) ? v.map(x => etiqueta(p.id, x)).join(", ") : etiqueta(p.id, v)}</div>`);
+  });
+  let pie = "";
+  if (asis.emergencia) {
+    pie = `<div class="msg bot">Tu seguridad es primero. Llama al 911 o usa el botón SOS. Si puedes, ve a un lugar seguro.</div>
+      <a class="btn sos bloque" href="tel:911" style="height:58px;margin-top:6px">${icon("phone")}Llamar al 911</a>
+      <div class="btns"><a class="btn sec" href="#/emergencia">Avisar a mi contacto</a><button class="btn sec" id="as-seguir">Ya estoy a salvo, continuar</button></div>`;
+  } else if (asis.paso < ASIS_PASOS.length) {
+    const p = ASIS_PASOS[asis.paso];
+    pie = `<div class="resp">${p.ops.map(([v, t]) => `<button class="chip-sel ${p.multi && asis.sel.includes(v) ? "on" : ""}" data-v="${v}">${t}</button>`).join("")}</div>
+      ${p.multi ? `<button class="btn bloque" id="as-listo" ${asis.sel.length ? "" : "disabled"}>Continuar</button>` : ""}`;
+  } else {
+    const r = asis.r, recs = recomendar(r), varios = (r.tipos || []).length >= 2;
+    pie = `<div class="msg bot">${varios ? "Gracias por contarme. Como hay <b>varios tipos de violencia</b>, lo mejor es atención integral: apoyo jurídico y psicológico al mismo tiempo." : "Gracias por contarme. Esto es lo que te recomiendo:"}</div>
+      ${recs.map((x, n) => `<div class="card"><div class="fila" style="align-items:flex-start"><span class="tile c-mor" style="font-weight:800">${n + 1}</span>
+        <div class="cuerpo"><h3>${esc(x.i.nombre)}</h3><p>${x.porque}</p>${x.i.telTexto ? `<p><b>${x.i.telTexto}</b> · ${esc(x.i.horario)}</p>` : `<p>${esc(x.i.horario)}${x.i.direccion ? " · " + esc(x.i.direccion) : ""}</p>`}</div></div>
+        <div class="btns">${x.i.tel ? `<a class="btn chico" href="${telLink(x.i.tel)}">${icon("phone", "s")}Llamar</a>` : ""}${x.i.lat ? `<a class="btn sec chico" target="_blank" rel="noopener" href="${rutaA(x.i.lat, x.i.lng)}">${icon("navigation", "s")}Cómo llegar</a>` : x.i.direccion ? `<a class="btn sec chico" target="_blank" rel="noopener" href="${buscarEnMaps(x.i.nombre + ", " + x.i.direccion)}">${icon("navigation", "s")}Cómo llegar</a>` : ""}</div></div>`).join("")}
+      <h2>Para agilizar tu trámite</h2>
+      <div class="card"><p style="margin-bottom:6px"><b>Lleva, si puedes:</b></p><ul style="margin:0;padding-left:20px">
+        <li>Identificación oficial (INE) y CURP.</li><li>Comprobante de domicilio.</li>
+        <li>Evidencias: capturas de mensajes, fotos, audios o certificados médicos.</li><li>Nombre y contacto de testigos, si los hay.</li>
+        ${r.menores === "si" ? "<li>Actas de nacimiento de las niñas y niños.</li>" : ""}${(r.tipos || []).includes("economica") || (r.tipos || []).includes("patrimonial") ? "<li>Documentos de bienes, cuentas o pagos que te hayan quitado.</li>" : ""}</ul></div>
+      <div class="card"><p style="margin-bottom:6px"><b>Resumen para la institución</b> <span class="t3">(sin nombres)</span></p><p id="as-res" style="font-size:.92rem">${esc(resumenCaso(r))}</p>
+        <div class="btns"><button class="btn sec chico" id="as-copiar">${icon("file", "s")}Copiar</button><button class="btn sec chico" id="as-comp">${icon("share", "s")}Compartir</button></div></div>
+      ${aviso("info", "info", "Este asistente te orienta; no sustituye la asesoría de una abogada o abogado ni a las autoridades. Si estás en peligro, llama al 911.")}
+      <button class="btn fantasma bloque" id="as-reset">${icon("trash", "s")}Borrar y empezar de nuevo</button>`;
+  }
+  return `${appbar("Asistente de apoyo", "#/apoyo")}<div class="cont chat">${burbujas.join("")}${pie}${notaApoyo()}</div>`;
 };
-V["comunidad"].despues = () => {
-  document.getElementById("cm-col").onchange = e => { store.set("perfil", { ...perfil(), colonia: e.target.value }); render(); };
-  document.getElementById("cm-env").onclick = () => {
-    const t = document.getElementById("cm-prop").value.trim(); if (!t) return toast("Escribe tu propuesta primero");
-    store.set("propuestas", [...store.get("propuestas", []), { texto: t, fecha: Date.now(), colonia: perfil().colonia }]); toast("¡Propuesta enviada!"); render();
-  };
+V["asistente"].despues = () => {
+  const p = ASIS_PASOS[asis.paso];
+  const avanzar = () => { asis.paso++; asis.sel = []; render(); setTimeout(() => scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }), 60); };
+  $app.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+    const v = b.dataset.v;
+    if (p.multi) { asis.sel = asis.sel.includes(v) ? asis.sel.filter(x => x !== v) : [...asis.sel, v]; b.classList.toggle("on"); document.getElementById("as-listo").disabled = !asis.sel.length; return; }
+    asis.r[p.id] = v;
+    if (p.id === "peligro" && v === "si") { asis.emergencia = true; render(); return; }
+    avanzar();
+  });
+  const listo = document.getElementById("as-listo"); if (listo) listo.onclick = () => { asis.r[p.id] = [...asis.sel]; avanzar(); };
+  const seguir = document.getElementById("as-seguir"); if (seguir) seguir.onclick = () => { asis.emergencia = false; asis.r.peligro = "no"; avanzar(); };
+  const res = () => document.getElementById("as-res").textContent;
+  const cp = document.getElementById("as-copiar"); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(res()); toast("Resumen copiado"); } catch { toast("No se pudo copiar"); } };
+  const cm = document.getElementById("as-comp"); if (cm) cm.onclick = async () => { if (navigator.share) { try { await navigator.share({ text: res() }); } catch {} } else location.href = "https://wa.me/?text=" + encodeURIComponent(res()); };
+  const rs = document.getElementById("as-reset"); if (rs) rs.onclick = () => { Object.assign(asis, { paso: 0, r: {}, sel: [], emergencia: false }); render(); scrollTo(0, 0); };
 };
 
 // ---------------- Avisos en vivo ----------------
@@ -939,7 +944,7 @@ V["perfil"] = () => {
     <h2>Información personal</h2>
     <div class="card">
       <label class="et" for="pf-n" style="margin-top:0">Nombre <span class="t3">(opcional)</span></label><input id="pf-n" value="${esc(p.nombre)}" placeholder="¿Cómo te llamamos?">
-      <label class="et" for="pf-c">Colonia</label><select id="pf-c"><option value="">—</option>${DATA.colonias.map(c => `<option ${c === p.colonia ? "selected" : ""}>${c}</option>`).join("")}</select>
+      <label class="et" for="pf-c">Colonia</label>${campoColonia("pf-c", p.colonia)}
       <button class="btn bloque" style="margin-top:14px" id="pf-g">Guardar</button>
     </div>
 
@@ -951,6 +956,12 @@ V["perfil"] = () => {
     ${cs.length < 5 ? `<div class="card"><label class="et" for="ct-n" style="margin-top:0">Nombre</label><input id="ct-n" placeholder="Ej. Mamá">
       <label class="et" for="ct-t">Celular (10 dígitos)</label><input id="ct-t" type="tel" inputmode="numeric" placeholder="777 123 4567">
       <button class="btn sec bloque" style="margin-top:14px" id="ct-a">${icon("plus", "s")}Agregar contacto</button></div>` : ""}
+
+    <h2>Reportes</h2>
+    <div class="lista">
+      <div class="item"><span class="tile c-azu">${icon("eyeoff")}</span><span class="cuerpo"><b>Reportar de forma anónima</b><small>Tu nombre no se incluye en tus reportes</small></span><label class="switch"><input type="checkbox" id="pf-anon" ${pr.anonimo !== false ? "checked" : ""} aria-label="Reportar de forma anónima"><span></span></label></div>
+      ${item({ href: "#/mis-reportes", icono: "file", color: "azu", titulo: "Mis reportes", sub: "Consulta el avance de tus reportes" })}
+    </div>
 
     <h2>Accesibilidad</h2>
     <div class="card">
@@ -977,7 +988,7 @@ V["perfil"] = () => {
   </div>`;
 };
 V["perfil"].despues = () => {
-  document.getElementById("pf-g").onclick = () => { store.set("perfil", { nombre: document.getElementById("pf-n").value.trim(), colonia: document.getElementById("pf-c").value }); toast("Perfil guardado"); render(); };
+  document.getElementById("pf-g").onclick = () => { store.set("perfil", { nombre: document.getElementById("pf-n").value.trim(), colonia: document.getElementById("pf-c").value.trim() }); toast("Perfil guardado"); render(); };
   const a = document.getElementById("ct-a");
   if (a) a.onclick = () => {
     const n = document.getElementById("ct-n").value.trim(), t = document.getElementById("ct-t").value.replace(/\D/g, "");
@@ -985,6 +996,7 @@ V["perfil"].despues = () => {
     store.set("contactos", [...contactos(), { nombre: n, tel: t }]); toast("Contacto agregado"); render();
   };
   $app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const cs = contactos(); cs.splice(b.dataset.q, 1); store.set("contactos", cs); render(); });
+  document.getElementById("pf-anon").onchange = e => { store.set("prefs", { ...prefs(), anonimo: e.target.checked }); toast(e.target.checked ? "Tus reportes serán anónimos" : "Tus reportes incluirán tu nombre"); };
   $app.querySelectorAll("[data-letra]").forEach(b => b.onclick = () => { store.set("prefs", { ...prefs(), letra: b.dataset.letra }); render(); });
   document.getElementById("pf-con").onchange = e => { store.set("prefs", { ...prefs(), contraste: e.target.checked }); render(); };
   const pv = document.getElementById("pf-voz");
@@ -1038,7 +1050,7 @@ function render() {
   $app.querySelectorAll("[data-salir]").forEach(b => b.onclick = salidaRapida);
   document.querySelectorAll(".tabbar [data-tab]").forEach(a => {
     a.classList.toggle("on", a.dataset.tab === ruta);
-    const k = { "": "inicio", mapa: "mapa", comunidad: "comunidad", perfil: "perfil" }[a.dataset.tab];
+    const k = { "": "inicio", mapa: "mapa", "mis-reportes": "reportes", perfil: "perfil" }[a.dataset.tab];
     a.innerHTML = `<span class="ti">${icon(a.dataset.icono)}</span><span class="tl">${T(k)}</span>`;
     a.setAttribute("aria-label", T(k));
   });
