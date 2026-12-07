@@ -21,6 +21,8 @@ const AUTH = (() => {
       firebase.initializeApp(FIREBASE_CONFIG);
       auth = firebase.auth();
       auth.languageCode = "es";
+      // La sesión se mantiene iniciada (aunque cierres la app) hasta que toques "Salir" o "Cerrar sesión".
+      try { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch {}
       await new Promise(res => { let p = true; auth.onAuthStateChanged(u => { st.user = u; if (p) { p = false; res(); } }); });
     } catch (e) { console.error("No se pudo cargar Firebase", e); }
   }

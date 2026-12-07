@@ -536,3 +536,13 @@ label[for="pf-foto"] > span:last-child, label[for="ob-foto"] > span:last-child {
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .zona-cont { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.1); } }
 /* Encabezado fijo con fondo para que el título no se encime al desplazar */
 .appbar { background: color-mix(in srgb, var(--fondo) 72%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+
+/* Sugerencias de colonia */
+.ac { position: relative; }
+.ac-lista { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 1200; margin: 0; padding: 6px; list-style: none;
+  background: rgba(255,255,255,.96); border: 1px solid rgba(255,255,255,1); border-radius: 18px; box-shadow: 0 14px 34px rgba(40,50,90,.18);
+  max-height: 280px; overflow-y: auto; -webkit-backdrop-filter: var(--vidrio); backdrop-filter: var(--vidrio); }
+.ac-lista li { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 12px; cursor: pointer; color: var(--tinta); font-size: .95rem; }
+.ac-lista li .i { color: var(--tinta-3); }
+.ac-lista li:active, .ac-lista li:hover { background: rgba(120,130,170,.12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ac-lista { background: rgba(32,34,46,.97); border-color: rgba(255,255,255,.12); box-shadow: none; } }

@@ -28,10 +28,36 @@ function avatar(tam = 40) {
     : `<span style="width:${tam}px;height:${tam}px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);font-weight:800">${esc(n)}</span>`;
 }
 // Campo de colonia con autocompletado (escribes y aparecen sugerencias)
+// Campo de colonia con sugerencias: escribes "lo" y aparecen "Lomas de Cortés", "Lomas de la Selva"…
+const sinAcentos = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function campoColonia(id, valor = "", extra = "") {
-  return `<input id="${id}" list="dl-colonias" autocomplete="off" autocapitalize="words" value="${esc(valor)}" placeholder="Escribe tu colonia…" ${extra}>
-    <datalist id="dl-colonias">${DATA.colonias.map(c => `<option value="${esc(c)}"></option>`).join("")}</datalist>`;
+  return `<div class="ac"><input id="${id}" data-ac autocomplete="off" autocapitalize="words" value="${esc(valor)}" placeholder="Escribe tu colonia…" role="combobox" aria-autocomplete="list" aria-expanded="false" ${extra}>
+    <ul class="ac-lista" role="listbox" hidden></ul></div>`;
 }
+function sugerirColonias(q) {
+  const n = sinAcentos(q.trim());
+  if (!n) return [];
+  const inicio = [], palabra = [], contiene = [];
+  DATA.colonias.forEach(c => {
+    const k = sinAcentos(c);
+    if (k.startsWith(n)) inicio.push(c);
+    else if (k.split(/\s+/).some(p => p.startsWith(n))) palabra.push(c);
+    else if (k.includes(n)) contiene.push(c);
+  });
+  return [...inicio, ...palabra, ...contiene].slice(0, 8);
+}
+document.addEventListener("input", e => {
+  const inp = e.target.closest("[data-ac]"); if (!inp) return;
+  const ul = inp.parentElement.querySelector(".ac-lista"), sug = sugerirColonias(inp.value);
+  const exacta = sug.length === 1 && sinAcentos(sug[0]) === sinAcentos(inp.value.trim());
+  ul.innerHTML = sug.map(c => `<li role="option" data-col="${esc(c)}">${icon("mappin", "s")}${esc(c)}</li>`).join("");
+  ul.hidden = !sug.length || exacta; inp.setAttribute("aria-expanded", !ul.hidden);
+});
+document.addEventListener("pointerdown", e => {
+  const li = e.target.closest("[data-col]");
+  if (li) { e.preventDefault(); const inp = li.closest(".ac").querySelector("[data-ac]"); inp.value = li.dataset.col; li.parentElement.hidden = true; inp.setAttribute("aria-expanded", "false"); inp.blur(); return; }
+  document.querySelectorAll(".ac-lista").forEach(u => { if (!u.parentElement.contains(e.target)) u.hidden = true; });
+});
 function leerFoto(file, tam, cb) {
   const img = new Image();
   img.onload = () => {
@@ -1085,8 +1111,10 @@ function render() {
   ACCESIBLE.aplicar(prefs());
   if (ACCESIBLE.activo() && ruta !== "sos") setTimeout(() => ACCESIBLE.leerPantalla(), 350);
 }
-function salidaRapida() {
+// Salir: cierra la sesión y sale de la app hacia una página neutral
+async function salidaRapida() {
   if (prefs().discreto) history.replaceState(null, "", location.pathname);
+  try { await Promise.race([AUTH.salir(), new Promise(r => setTimeout(r, 1500))]); } catch {}
   location.replace("https://www.google.com/search?q=clima+en+cuernavaca");
 }
 
