@@ -804,8 +804,6 @@ V["apoyo"] = ([sitId, necId] = []) => {
   if (!sitId) return `${appbar("Necesito apoyo")}
     <div class="intro"><p>No necesitas saber a qué institución acudir. Cuéntanos qué estás viviendo:</p></div>
     <div class="cont">
-      <a class="card grad fila deco-asterisco" href="#/asistente"><span class="tile">${icon("sparkles")}</span>
-        <div class="cuerpo"><h3>Asistente de apoyo</h3><p>Si vives varios tipos de violencia, te ayuda a llegar a la institución con apoyo jurídico adecuada y a preparar tu trámite</p></div>${icon("right")}</a>
       <div class="lista">${DATA.situaciones.filter(s => s.id !== "otra").map(s => item({ href: "#/apoyo/" + s.id, icono: s.icono, color: "mor", titulo: s.texto, sub: s.sub })).join("")}</div>
       <div class="lista">${item({ href: "#/apoyo/directorio", icono: "book", color: "p", titulo: "Directorio completo", sub: "Instituciones en Cuernavaca por tipo de apoyo" })}</div>
       ${notaApoyo()}
@@ -1108,6 +1106,7 @@ function render() {
     a.setAttribute("aria-label", T(k));
   });
   ACCESIBLE.aplicar(prefs());
+  document.getElementById("fab-asistente").hidden = ruta !== "apoyo";
   if (ACCESIBLE.activo() && ruta !== "sos") setTimeout(() => ACCESIBLE.leerPantalla(), 350);
 }
 // Salir: cierra la sesión y sale de la app hacia una página neutral

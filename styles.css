@@ -575,3 +575,18 @@ label[for="pf-foto"] > span:last-child, label[for="ob-foto"] > span:last-child {
 .tabbar a { flex: 1 1 0; min-width: 0; margin: 0 !important; }
 .tabbar .tab-sos { flex: 0 0 86px; }
 .tabbar .tab-sos span { margin-left: auto; margin-right: auto; }
+
+/* Bolita flotante del Asistente de apoyo */
+#fab-asistente {
+  position: fixed; z-index: 1100; right: 18px; bottom: calc(104px + env(safe-area-inset-bottom));
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 1px;
+  background: linear-gradient(135deg, #bde6ea 0%, #d5d6f4 55%, #f2c4e1 100%); color: var(--tinta);
+  border: 1px solid rgba(255,255,255,.95); box-shadow: 0 12px 28px rgba(80, 70, 140, .3);
+  animation: flota 3s ease-in-out infinite;
+}
+#fab-asistente[hidden] { display: none; }
+#fab-asistente svg { width: 26px; height: 26px; }
+#fab-asistente span { font-size: .58rem; font-weight: 700; line-height: 1; }
+@keyframes flota { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { #fab-asistente { animation: none; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #fab-asistente { background: linear-gradient(135deg, #2c6670 0%, #4a4890 55%, #7a3f6c 100%); color: #fff; border-color: rgba(255,255,255,.18); box-shadow: 0 12px 28px rgba(0,0,0,.45); } }
