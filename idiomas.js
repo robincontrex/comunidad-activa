@@ -24,6 +24,7 @@ const TEXTOS = {
   comunidad: { es: "Comunidad" },
   perfil: { es: "Perfil" },
   reportes: { es: "Reportes" },
+  apoyoTab: { es: "Necesito apoyo" },
   queNecesitas: { es: "¿Qué necesitas?" },
   queNecesitasHoy: { es: "¿Qué necesitas hoy?" },
   botonEmergencia: { es: "Botón de emergencia" },

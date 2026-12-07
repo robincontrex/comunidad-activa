@@ -1103,8 +1103,8 @@ function render() {
   vista.despues?.(partes.slice(1));
   $app.querySelectorAll("[data-salir]").forEach(b => b.onclick = salidaRapida);
   document.querySelectorAll(".tabbar [data-tab]").forEach(a => {
-    a.classList.toggle("on", a.dataset.tab === ruta);
-    const k = { "": "inicio", mapa: "mapa", "mis-reportes": "reportes", perfil: "perfil" }[a.dataset.tab];
+    a.classList.toggle("on", a.dataset.tab === ruta || (a.dataset.tab === "apoyo" && ruta === "asistente"));
+    const k = { "": "inicio", mapa: "mapa", apoyo: "apoyoTab", perfil: "perfil" }[a.dataset.tab];
     a.innerHTML = `<span class="ti">${icon(a.dataset.icono)}</span><span class="tl">${T(k)}</span>`;
     a.setAttribute("aria-label", T(k));
   });

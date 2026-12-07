@@ -566,3 +566,12 @@ label[for="pf-foto"] > span:last-child, label[for="ob-foto"] > span:last-child {
 }
 @keyframes latido-sos { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .tabbar .tab-sos span { animation: none; } }
+
+/* Barra de 5 botones con el SOS exactamente al centro */
+.tabbar, body .tabbar { width: min(360px, calc(100% - 24px)); padding: 7px 8px; }
+.tabbar a, .tabbar .tab-sos { flex: 1 1 0; min-width: 0; }
+.tabbar a.on { margin: 0 2px; }
+/* Columna fija para el SOS y columnas iguales a los lados: el SOS queda exacto al centro */
+.tabbar a { flex: 1 1 0; min-width: 0; margin: 0 !important; }
+.tabbar .tab-sos { flex: 0 0 86px; }
+.tabbar .tab-sos span { margin-left: auto; margin-right: auto; }
