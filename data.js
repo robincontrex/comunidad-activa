@@ -134,17 +134,29 @@ const DATA = {
     publicado: "5 de noviembre de 2026",
     totalMunicipio: 2531,
     enlace: "https://arturortiz.com.mx/centro-vista-hermosa-y-acapantzingo-las-colonias-con-mas-delitos-en-cuernavaca/",
+    // La SEPRAC no publica el tipo de delito por colonia. Estos son los más
+    // frecuentes en todo el municipio (SEPRAC, informe de abril–mayo 2026).
+    tipos: {
+      periodo: "abril–mayo 2026",
+      lista: [
+        ["Robo de motocicleta sin violencia", 108], ["Robo a negocio con violencia", 73], ["Robo de motocicleta con violencia", 60],
+        ["Robo a transeúnte", 57], ["Robo de vehículo sin violencia", 50], ["Robo de vehículo con violencia", 39],
+        ["Robo a casa habitación sin violencia", 24], ["Homicidio doloso", 23],
+      ],
+      nota: "La violencia familiar aumentó 25% en agosto–septiembre de 2026 respecto al mismo periodo de 2025.",
+    },
+    // "tambien": otros informes de la SEPRAC (diciembre 2025–enero 2026 y abril–mayo 2026) donde la colonia también estuvo entre las de más delitos.
     colonias: [
-      { nombre: "Centro", delitos: 40, lat: 18.92176, lng: -99.2347 },
-      { nombre: "Vista Hermosa", delitos: 20, lat: 18.9320, lng: -99.2235, aprox: true },
+      { nombre: "Centro", delitos: 40, tambien: ["diciembre 2025–enero 2026", "abril–mayo 2026"], lat: 18.92176, lng: -99.2347 },
+      { nombre: "Vista Hermosa", delitos: 20, tambien: ["diciembre 2025–enero 2026"], lat: 18.9320, lng: -99.2235, aprox: true },
       { nombre: "Acapantzingo", delitos: 19, lat: 18.90794, lng: -99.22173, nota: "Los Ejidos de Acapantzingo son considerados \"foco rojo\" por falta de cámaras" },
-      { nombre: "Tulipanes", delitos: 16, lat: 18.93351, lng: -99.19074 },
+      { nombre: "Tulipanes", delitos: 16, tambien: ["diciembre 2025–enero 2026", "abril–mayo 2026"], lat: 18.93351, lng: -99.19074 },
       { nombre: "La Pradera", delitos: 14, lat: 18.93995, lng: -99.24327 },
-      { nombre: "Ricardo Flores Magón", delitos: 12, lat: 18.9285, lng: -99.19649 },
-      { nombre: "Chapultepec", delitos: 12, lat: 18.92394, lng: -99.1857, aprox: true },
-      { nombre: "Santa María Ahuacatitlán", delitos: 11, lat: 18.9700, lng: -99.2560, aprox: true },
+      { nombre: "Ricardo Flores Magón", delitos: 12, tambien: ["diciembre 2025–enero 2026", "abril–mayo 2026"], lat: 18.9285, lng: -99.19649 },
+      { nombre: "Chapultepec", delitos: 12, tambien: ["diciembre 2025–enero 2026"], lat: 18.92394, lng: -99.1857, aprox: true },
+      { nombre: "Santa María Ahuacatitlán", delitos: 11, tambien: ["diciembre 2025–enero 2026"], lat: 18.9700, lng: -99.2560, aprox: true },
       { nombre: "Antonio Barona 1ª Sección", delitos: 10, lat: 18.9600, lng: -99.2120, aprox: true },
-      { nombre: "Las Delicias", delitos: 9, lat: 18.9400, lng: -99.2000, aprox: true },
+      { nombre: "Las Delicias", delitos: 9, tambien: ["abril–mayo 2026"], lat: 18.9400, lng: -99.2000, aprox: true },
     ],
   },
 

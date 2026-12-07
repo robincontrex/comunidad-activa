@@ -627,17 +627,46 @@ function pintarZonas() {
   Z().colonias.forEach(z => {
     const n = nivelZona(z.delitos);
     L.circle([z.lat, z.lng], { radius: radioZona(z.delitos), color: n.c, weight: 2, fillColor: n.c, fillOpacity: .22 }).addTo(mapa)
-      .bindPopup(`<b>⚠ Zona de peligro: ${esc(z.nombre)}</b><br>${z.delitos} delitos en ${Z().periodo}<br>Incidencia: ${n.t}${z.nota ? "<br>" + esc(z.nota) : ""}${z.aprox ? "<br><i>Ubicación aproximada</i>" : ""}<br><small>Fuente: ${Z().fuente}</small>`);
+      .bindPopup(`<b>⚠ Zona de peligro: ${esc(z.nombre)}</b><br>${z.delitos} delitos en ${Z().periodo}<br>Incidencia: ${n.t}<br><a href="#" data-ver-zona="${Z().colonias.indexOf(z)}">Ver tipos de delito</a>`);
   });
+}
+const CONSEJOS_DELITO = [
+  ["motocicleta", "Usa candado o cadena y estaciona tu moto en lugares vigilados e iluminados."],
+  ["negocio", "Si tienes un negocio: evita acumular efectivo y ten a la mano el número de la policía de tu colonia."],
+  ["transeúnte", "No camines viendo el celular ni lo exhibas; prefiere calles con gente y luz."],
+  ["vehículo", "No dejes objetos a la vista dentro del auto y estaciónate en lugares iluminados."],
+  ["casa habitación", "Cierra con llave aunque salgas poco tiempo y conoce a tus vecinos."],
+];
+function detalleZona(z) {
+  const T2 = Z().tipos, max = T2.lista[0][1];
+  return `<div class="zona-det">
+    <p style="margin:2px 0 10px"><b>${z.delitos} delitos</b> en ${Z().periodo} · Incidencia ${nivelZona(z.delitos).t.toLowerCase()}${z.aprox ? " · ubicación aproximada" : ""}</p>
+    ${z.tambien?.length ? `<p class="t2" style="font-size:.88rem">${icon("alert", "s")} También estuvo entre las colonias con más delitos en <b>${z.tambien.join("</b> y <b>")}</b>.</p>` : ""}
+    ${z.nota ? `<p class="t2" style="font-size:.88rem">${icon("info", "s")} ${esc(z.nota)}.</p>` : ""}
+    <p style="margin:12px 0 4px"><b>Delitos más comunes en Cuernavaca</b> <span class="t3">(${T2.periodo})</span></p>
+    ${T2.lista.map(([t, n]) => `<div class="barra" style="margin:8px 0"><div class="f" style="font-size:.82rem;font-weight:500"><span>${t}</span><span>${n}</span></div><div class="pista" style="height:7px"><div style="width:${n / max * 100}%;background:var(--tinta-2)"></div></div></div>`).join("")}
+    <p class="t3" style="margin:8px 0">${T2.nota} El informe por colonia no separa el tipo de delito; estos son los del municipio.</p>
+    <p style="margin:12px 0 4px"><b>Cómo prevenirlos</b></p>
+    <ul style="margin:0;padding-left:20px;font-size:.88rem">${CONSEJOS_DELITO.map(([, c]) => `<li style="margin:4px 0">${c}</li>`).join("")}</ul>
+  </div>`;
 }
 function listaZonas() {
   const max = Z().colonias[0].delitos;
-  return `<div class="card">
-    <div class="fila"><span class="tile c-sos">${icon("alert")}</span><div class="cuerpo"><h3>Colonias con más delitos</h3><p>Cuernavaca · ${Z().periodo}</p></div></div>
-    ${Z().colonias.map((z, i) => { const n = nivelZona(z.delitos); return `<div class="barra"><div class="f"><span>${i + 1}. ${esc(z.nombre)}</span><span>${z.delitos}</span></div><div class="pista"><div style="width:${z.delitos / max * 100}%;background:${n.c}"></div></div></div>`; }).join("")}
-    <p class="t3" style="margin:10px 0 0">Fuente: ${Z().fuente}, publicado el ${Z().publicado}. Total en el municipio: ${Z().totalMunicipio.toLocaleString("es-MX")} delitos en el bimestre. Las zonas del mapa son aproximadas. <a href="${Z().enlace}" target="_blank" rel="noopener">Ver nota</a></p>
+  return `<div class="card" id="zonas-lista">
+    <div class="fila"><span class="tile c-sos">${icon("alert")}</span><div class="cuerpo"><h3>Colonias con más delitos</h3><p>Cuernavaca · ${Z().periodo} · toca una colonia para ver más</p></div></div>
+    ${Z().colonias.map((z, i) => { const n = nivelZona(z.delitos); return `<button class="zona-fila" data-zona="${i}" aria-expanded="false"><div class="barra"><div class="f"><span>${i + 1}. ${esc(z.nombre)}</span><span>${z.delitos} <span class="zona-flecha">${icon("right", "s")}</span></span></div><div class="pista"><div style="width:${z.delitos / max * 100}%;background:${n.c}"></div></div></div></button><div class="zona-cont" id="zona-${i}" hidden></div>`; }).join("")}
   </div>
   ${aviso("info", "info", "Una zona marcada no significa que todas sus calles sean peligrosas: indica dónde se registraron más delitos. Toma precauciones y usa <b>Acompáñame</b> si vas por ahí.")}`;
+}
+// Enlace "Ver tipos de delito" dentro de las ventanitas del mapa (un solo listener global)
+document.addEventListener("click", e => { const a = e.target.closest("[data-ver-zona]"); if (!a) return; e.preventDefault(); mapa && mapa.closePopup(); const i = +a.dataset.verZona; const c = document.getElementById("zona-" + i); if (c && c.hidden) abrirZona(i, true); else document.querySelector(`[data-zona="${i}"]`)?.scrollIntoView({ behavior: "smooth" }); });
+function abrirZona(i, desplazar) {
+  const c = document.getElementById("zona-" + i), b = document.querySelector(`[data-zona="${i}"]`);
+  if (!c || !b) return;
+  const abrir = c.hidden;
+  if (abrir && !c.innerHTML) c.innerHTML = detalleZona(Z().colonias[i]);
+  c.hidden = !abrir; b.setAttribute("aria-expanded", abrir); b.classList.toggle("abierta", abrir);
+  if (abrir && desplazar) b.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function capaBase() {
   return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -678,6 +707,7 @@ V["mapa"].despues = async () => {
       : aviso("ver", "shieldcheck", "No estás dentro de ninguna de las zonas con más delitos.");
   };
   document.getElementById("mp-yo").onclick = ubicar;
+  $app.querySelectorAll("[data-zona]").forEach(b => b.onclick = () => abrirZona(+b.dataset.zona));
   ubicar();
 };
 

@@ -527,3 +527,12 @@ label[for="pf-foto"] > span:last-child, label[for="ob-foto"] > span:last-child {
 .chat .resp { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .chat .resp .chip-sel { height: auto; min-height: 40px; padding: 8px 14px; white-space: normal; text-align: left; }
 .chat .card, .chat h2, .chat .aviso, .chat .btn.bloque, .chat .btns { align-self: stretch; }
+
+/* Lista de zonas desplegable */
+.zona-fila { display: block; width: 100%; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: inherit; }
+.zona-fila .zona-flecha { display: inline-flex; vertical-align: -3px; color: var(--tinta-3); transition: transform .2s; }
+.zona-fila.abierta .zona-flecha { transform: rotate(90deg); }
+.zona-cont { background: rgba(255,255,255,.45); border: 1px solid rgba(255,255,255,.9); border-radius: 18px; padding: 12px 14px; margin: 6px 0 12px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .zona-cont { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.1); } }
+/* Encabezado fijo con fondo para que el título no se encime al desplazar */
+.appbar { background: color-mix(in srgb, var(--fondo) 72%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
