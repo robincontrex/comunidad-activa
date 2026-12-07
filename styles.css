@@ -546,3 +546,6 @@ label[for="pf-foto"] > span:last-child, label[for="ob-foto"] > span:last-child {
 .ac-lista li .i { color: var(--tinta-3); }
 .ac-lista li:active, .ac-lista li:hover { background: rgba(120,130,170,.12); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ac-lista { background: rgba(32,34,46,.97); border-color: rgba(255,255,255,.12); box-shadow: none; } }
+
+/* Barra inferior con 4 botones: Inicio, Mapa, SOS, Perfil */
+.tabbar, body .tabbar { grid-template-columns: repeat(4, 1fr); width: min(300px, calc(100% - 32px)); }
