@@ -596,3 +596,6 @@ label[for="pf-foto"] > span:last-child, label[for="ob-foto"] > span:last-child {
 .pantalla-sos h1 { margin-top: 8px; }
 .cuenta { width: 150px; height: 150px; margin: 18px 0; font-size: 4.2rem; }
 #sos-cancelar { height: 62px !important; font-size: 1.2rem !important; }
+/* Pantalla de carga con el azul del logo */
+#splash { background: radial-gradient(circle at 50% 40%, #12408f 0%, #0a2a6e 55%, #061c4d 100%); }
+#splash strong { color: #fff; } #splash span { color: rgba(255,255,255,.75); }
