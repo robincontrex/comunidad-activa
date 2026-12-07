@@ -39,6 +39,39 @@ Con una clave de **Places API (New)** en `google-config.js`, las listas "Cerca d
 
 Por las condiciones de Google, sus lugares aparecen en la lista con la etiqueta "Google" y el botón "Ver en Google Maps"; los pines del mapa son de OpenStreetMap.
 
+## Reportes en la nube y Panel de administración (Firestore, gratis)
+
+Los reportes se guardan en **Firebase Firestore**. Cada persona solo ve los suyos; las cuentas en `ADMIN_EMAILS` (`firebase-config.js`) ven **Perfil → Panel de administración** con todos los reportes, filtros y cambio de estado.
+
+1. Firebase → **Compilación → Firestore Database → Crear base de datos** → modo de producción.
+2. Agrega el correo de administración en `ADMIN_EMAILS` y en las reglas.
+3. Pega estas reglas en **Firestore → Reglas** y publica (cambia el correo):
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function esAdmin() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email in ['correo-admin@gmail.com'];
+    }
+    match /reportes/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.estado == 0
+        && request.resource.data.descripcion is string && request.resource.data.descripcion.size() < 2000
+        && (request.resource.data.foto == null || request.resource.data.foto.size() < 400000);
+      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || esAdmin());
+      allow update: if esAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'historial', 'actualizado']);
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || esAdmin());
+    }
+  }
+}
+```
+
+Los reportes anónimos no guardan nombre ni correo (solo un identificador interno para que la persona vea el estado de su reporte).
+
 ## Cuentas con correo y contraseña (Firebase, gratis)
 
 La app puede pedir correo y contraseña y **enviar correos reales** (verificación de cuenta y recuperar contraseña). Para activarlo:
@@ -110,4 +143,5 @@ Y abrir `http://localhost:8000`.
 - `idiomas.js` — textos por idioma
 - `accesibilidad.js` — letra grande, contraste y modo voz
 - `auth.js` + `firebase-config.js` — cuentas con correo y contraseña
+- `db.js` — reportes en la nube y panel de administración (Firestore)
 - `sw.js` + `manifest.webmanifest` — lo que la hace instalable y usable sin internet

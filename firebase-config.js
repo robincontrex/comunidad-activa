@@ -26,3 +26,7 @@ const FIREBASE_CONFIG = {
   appId: "1:123456789:web:abc123",
 };
 */
+
+// Correos de las personas administradoras (ven el Panel de administración).
+// También deben estar en las reglas de Firestore (ver README) para que funcione.
+const ADMIN_EMAILS = [];

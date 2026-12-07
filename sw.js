@@ -1,7 +1,7 @@
 // Service worker: guarda la app para que abra aunque no haya internet.
 // Cambia la versión cada vez que publiquen cambios.
-const VERSION = "ca-v27";
-const ARCHIVOS = ["./", "index.html", "styles.css", "app.js", "data.js", "icons.js", "lugares-base.js", "lugares.js", "google-config.js", "google.js", "avisos.js", "firebase-config.js", "auth.js", "idiomas.js", "accesibilidad.js", "calles.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png"];
+const VERSION = "ca-v28";
+const ARCHIVOS = ["./", "index.html", "styles.css", "app.js", "data.js", "icons.js", "lugares-base.js", "lugares.js", "google-config.js", "google.js", "avisos.js", "firebase-config.js", "auth.js", "db.js", "idiomas.js", "accesibilidad.js", "calles.json", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));

@@ -639,13 +639,16 @@ V["reportar"].despues = async () => {
     };
     img.src = URL.createObjectURL(f);
   };
-  document.getElementById("f-rep").onsubmit = e => {
+  document.getElementById("f-rep").onsubmit = async e => {
     e.preventDefault();
+    const btnEnv = e.target.querySelector('button[type="submit"]'); if (btnEnv) { btnEnv.disabled = true; btnEnv.textContent = "Enviando…"; }
     rep.cat = rep.cat || "ciudadano";
     const rs = store.get("reportes", []);
     const folio = `CA-${new Date().getFullYear()}-${String(Math.floor(10000 + Math.random() * 90000))}`;
     const r = { folio, fecha: Date.now(), cat: rep.cat, colonia: document.getElementById("rp-col").value.trim(), referencia: document.getElementById("rp-ref").value.trim(),
       descripcion: document.getElementById("rp-desc").value.trim(), ubic: rep.ubic, foto: rep.foto, anonimo: document.getElementById("rp-anon").checked, estado: 0, historial: [Date.now()] };
+    let nube = false;
+    try { const id = await Promise.race([DB.guardar(r, perfil()), new Promise((_, no) => setTimeout(() => no(new Error("tiempo")), 12000))]); if (id) { r.id = id; nube = true; } } catch (err) { console.warn("Reporte solo local", err); }
     rs.unshift(r);
     if (!store.set("reportes", rs)) { r.foto = null; store.set("reportes", rs); }
     limpiarMini();
@@ -653,7 +656,7 @@ V["reportar"].despues = async () => {
       <div class="cont" style="text-align:center;padding-top:24px">
         <span class="tile l c-ver" style="margin:0 auto;width:84px;height:84px;border-radius:50%">${icon("check", "l")}</span>
         <h1 style="margin-top:18px">¡Reporte recibido!</h1>
-        <p class="t2">Gracias por cuidar tu comunidad. Te avisaremos cuando cambie su estado.</p>
+        <p class="t2">Gracias por cuidar tu comunidad. ${nube ? "Podrás ver aquí cuando cambie su estado." : "Se guardó en tu celular; no se pudo enviar ahora (revisa tu internet o tu sesión)."}</p>
         <div class="card" style="text-align:left;margin-top:18px">
           <div class="fila"><span class="tile c-azu">${icon(catDe(r.cat).icono)}</span><div class="cuerpo"><h3>${esc(catDe(r.cat).nombre)}</h3><p>Folio <b>${folio}</b> · ${esc(r.colonia)}</p></div></div>
           ${pasos(0)}
@@ -687,8 +690,69 @@ V["mis-reportes"] = () => {
       </div></div>`).join("")}
   </div>`;
 };
-V["mis-reportes"].despues = () => {
-  $app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if (!confirm("¿Eliminar este reporte?")) return; const rs = store.get("reportes", []); rs.splice(b.dataset.del, 1); store.set("reportes", rs); render(); });
+let sincronizado = 0;
+V["mis-reportes"].despues = async () => {
+  $app.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (!confirm("¿Eliminar este reporte?")) return;
+    const rs = store.get("reportes", []), [r] = rs.splice(b.dataset.del, 1);
+    store.set("reportes", rs);
+    if (r?.id) { try { await DB.borrar(r.id); } catch {} }
+    render();
+  });
+  if (Date.now() - sincronizado < 3000) return; // evita volver a pedir al re-dibujar
+  try {
+    const nube = await DB.mios(); if (!nube) return;
+    sincronizado = Date.now();
+    const locales = store.get("reportes", []).filter(r => !r.id); // los que no se pudieron enviar
+    const juntos = [...nube.map(n => ({ ...n, foto: n.foto || null })), ...locales].sort((a, b) => b.fecha - a.fecha);
+    const antes = JSON.stringify(store.get("reportes", []).map(r => [r.id, r.estado]));
+    if (!store.set("reportes", juntos)) store.set("reportes", juntos.map(r => ({ ...r, foto: null })));
+    if (antes !== JSON.stringify(juntos.map(r => [r.id, r.estado])) && location.hash.startsWith("#/mis-reportes")) render();
+  } catch (err) { console.warn("No se pudo sincronizar", err); }
+};
+
+// ---------------- Panel de administración ----------------
+const adm = { filtro: "todos", colonia: "", lista: null };
+V["admin"] = () => {
+  if (!DB.esAdmin()) return `${appbar("Administración", "#/perfil")}<div class="cont">${aviso("sos", "lock", "Esta sección es solo para administradores.")}</div>`;
+  return `${appbar("Panel de administración", "#/perfil")}
+  <div class="cont">
+    <div id="adm-res" class="grid2" style="margin-bottom:12px"></div>
+    <div class="chips">${[["todos", "Todos"], ...DATA.estadosReporte.map((e, i) => [String(i), e])].map(([k, n]) => `<button class="chip-sel ${adm.filtro === k ? "on" : ""}" data-af="${k}">${n}</button>`).join("")}</div>
+    <input id="adm-col" placeholder="Filtrar por colonia…" value="${esc(adm.colonia)}" style="margin-bottom:12px">
+    <div id="adm-lista"><div class="cargando"><span class="spinner"></span>Cargando reportes…</div></div>
+  </div>`;
+};
+function pintarAdmin() {
+  const el = document.getElementById("adm-lista"); if (!el || !adm.lista) return;
+  const L = adm.lista, col = sinAcentos(adm.colonia.trim());
+  document.getElementById("adm-res").innerHTML = [["Reportes", L.length, "file", "c-azu"], ["Sin atender", L.filter(r => r.estado < 3).length, "clock", "c-nar"], ["Atendidos", L.filter(r => r.estado === 3).length, "check", "c-ver"],
+    ["Colonia con más", (() => { const c = {}; L.forEach(r => { if (r.colonia) c[r.colonia] = (c[r.colonia] || 0) + 1; }); const t = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return t ? `${esc(t[0])} (${t[1]})` : "—"; })(), "mappin", "c-mor"]]
+    .map(([t, v, i, c]) => `<div class="accion" style="min-height:0;gap:8px"><span class="tile ${c}">${icon(i)}</span><div><h3 style="font-size:1.05rem">${v}</h3><p>${t}</p></div></div>`).join("");
+  const ls = L.filter(r => (adm.filtro === "todos" || String(r.estado) === adm.filtro) && (!col || sinAcentos(r.colonia || "").includes(col)));
+  el.innerHTML = ls.map(r => `<div class="card">
+    <div class="fila"><span class="tile c-azu">${icon(catDe(r.cat).icono)}</span><div class="cuerpo"><h3>${esc(r.folio || "Sin folio")}</h3><p>${fecha(r.fecha)} · ${r.anonimo ? "Anónimo" : esc([r.autor?.nombre, r.autor?.correo].filter(Boolean).join(" · ") || "Sin nombre")}</p></div>
+      <span class="chip ${r.estado === 3 ? "ver" : ""}">${DATA.estadosReporte[r.estado]}</span></div>
+    <p class="t2" style="font-size:.88rem;margin-top:10px">${icon("mappin", "s")} ${esc(r.colonia || "Sin colonia")}${r.referencia ? " · " + esc(r.referencia) : ""}</p>
+    <p style="font-size:.95rem">${esc(r.descripcion)}</p>
+    ${r.foto ? `<img src="${r.foto}" alt="Foto del reporte" style="width:100%;border-radius:14px;margin-bottom:10px">` : ""}
+    ${r.ubic ? `<a class="btn sec chico" target="_blank" rel="noopener" href="${mapsLink(r.ubic)}" style="margin-bottom:10px">${icon("map", "s")}Ver en el mapa</a>` : ""}
+    <p class="t3" style="margin:6px 0">Cambiar estado:</p>
+    <div class="chips" style="padding-bottom:0">${DATA.estadosReporte.map((e, i) => `<button class="chip-sel ${r.estado === i ? "on" : ""}" data-est="${i}" data-id="${r.id}">${e}</button>`).join("")}</div>
+  </div>`).join("") || `<div class="vacio">No hay reportes con ese filtro.</div>`;
+  el.querySelectorAll("[data-est]").forEach(b => b.onclick = async () => {
+    const r = adm.lista.find(x => x.id === b.dataset.id), est = +b.dataset.est; if (!r || r.estado === est) return;
+    b.disabled = true;
+    try { await DB.cambiarEstado(r.id, est, r.historial || []); r.estado = est; toast("Estado actualizado: " + DATA.estadosReporte[est]); pintarAdmin(); }
+    catch (err) { toast("No se pudo actualizar. Revisa las reglas de Firestore."); b.disabled = false; }
+  });
+}
+V["admin"].despues = async () => {
+  if (!DB.esAdmin()) return;
+  $app.querySelectorAll("[data-af]").forEach(b => b.onclick = () => { adm.filtro = b.dataset.af; $app.querySelectorAll("[data-af]").forEach(x => x.classList.toggle("on", x === b)); pintarAdmin(); });
+  document.getElementById("adm-col").oninput = e => { adm.colonia = e.target.value; pintarAdmin(); };
+  try { adm.lista = await DB.todos(); pintarAdmin(); }
+  catch (err) { const el = document.getElementById("adm-lista"); if (el) el.innerHTML = aviso("sos", "alert", "No se pudieron cargar los reportes. Revisa que Firestore esté creado y que las reglas permitan tu correo de administrador."); }
 };
 
 // ---------------- Mapa (lugares reales) ----------------
@@ -1062,6 +1126,8 @@ V["perfil"] = () => {
     ${cs.length < 5 ? `<div class="card"><label class="et" for="ct-n" style="margin-top:0">Nombre</label><input id="ct-n" placeholder="Ej. Mamá">
       <label class="et" for="ct-t">Celular (10 dígitos)</label><input id="ct-t" type="tel" inputmode="numeric" placeholder="777 123 4567">
       <button class="btn sec bloque" style="margin-top:14px" id="ct-a">${icon("plus", "s")}Agregar contacto</button></div>` : ""}
+
+    ${DB.esAdmin() ? `<h2>Administración</h2><div class="lista">${item({ href: "#/admin", icono: "shieldcheck", color: "p", titulo: "Panel de administración", sub: "Ver todos los reportes y cambiar su estado" })}</div>` : ""}
 
     <h2>Reportes</h2>
     <div class="lista">

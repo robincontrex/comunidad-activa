@@ -18,6 +18,7 @@ const AUTH = (() => {
     try {
       await cargar(`https://www.gstatic.com/firebasejs/${VER}/firebase-app-compat.js`);
       await cargar(`https://www.gstatic.com/firebasejs/${VER}/firebase-auth-compat.js`);
+      try { await cargar(`https://www.gstatic.com/firebasejs/${VER}/firebase-firestore-compat.js`); } catch { console.warn("Firestore no disponible"); }
       firebase.initializeApp(FIREBASE_CONFIG);
       auth = firebase.auth();
       auth.languageCode = "es";
