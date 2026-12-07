@@ -1139,6 +1139,14 @@ V["perfil"] = () => {
 
     ${/android/i.test(navigator.userAgent) && !matchMedia("(display-mode: standalone)").matches && !document.referrer.startsWith("android-app://") ? `<h2>App para Android</h2><div class="lista">${item({ href: "descargas/comunidad-activa.apk", icono: "download", color: "ver", titulo: "Descargar la app (APK)", sub: "Instálala en tu celular Android · 2.8 MB", attrs: "download" })}</div>` : ""}
 
+    ${/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone ? `<h2>App para iPhone</h2><div class="card">
+      <div class="fila"><span class="tile c-ver">${icon("download")}</span><div class="cuerpo"><h3>Instala la app en tu iPhone</h3><p>Gratis, sin App Store</p></div></div>
+      <ol class="t2" style="margin:12px 0 0;padding-left:22px;line-height:1.7">
+        <li>Abre esta página en <b>Safari</b>.</li>
+        <li>Toca el botón <b>Compartir</b> (el cuadro con la flecha hacia arriba).</li>
+        <li>Elige <b>“Agregar a pantalla de inicio”</b> y luego <b>Agregar</b>.</li>
+      </ol></div>` : ""}
+
     <h2>Accesibilidad</h2>
     <div class="card">
       <h3 style="margin-bottom:10px">Tamaño de letra</h3>
