@@ -590,3 +590,9 @@ label[for="pf-foto"] > span:last-child, label[for="ob-foto"] > span:last-child {
 @keyframes flota { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) { #fab-asistente { animation: none; } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #fab-asistente { background: linear-gradient(135deg, #2c6670 0%, #4a4890 55%, #7a3f6c 100%); color: #fff; border-color: rgba(255,255,255,.18); box-shadow: 0 12px 28px rgba(0,0,0,.45); } }
+
+/* Pantalla de alerta SOS: todo cabe en la pantalla visible (Cancelar siempre a la vista) */
+.pantalla-sos { min-height: 100vh; min-height: 100dvh; padding-top: calc(18px + env(safe-area-inset-top)); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.pantalla-sos h1 { margin-top: 8px; }
+.cuenta { width: 150px; height: 150px; margin: 18px 0; font-size: 4.2rem; }
+#sos-cancelar { height: 62px !important; font-size: 1.2rem !important; }

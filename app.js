@@ -386,7 +386,7 @@ V["sos"] = () => {
     <p style="opacity:.9;margin-bottom:12px">¿Qué tipo de emergencia es?</p>
     <div class="tipos-sos">${Object.entries(TIPOS_SOS).map(([k, t]) => `<button class="tipo-sos ${sos.tipo === k ? "on" : ""}" data-tipo="${k}">${icon(t.i)}${t.n}</button>`).join("")}</div>
     <div class="ubic-sos" id="sos-ubic">${icon("locate", "s")}Obteniendo tu ubicación…</div>
-    <div style="flex:1;min-height:24px"></div>
+    <div style="height:22px"></div>
     <button class="btn blanco bloque" id="sos-cancelar" style="max-width:420px;height:58px;font-size:1.1rem">${icon("x")}${T("cancelar")}</button>
     <button class="btn fantasma" id="sos-ya" style="color:#fff;margin-top:8px">Llamar ahora</button>
   </div>`;
