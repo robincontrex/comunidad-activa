@@ -289,7 +289,7 @@ V["cuenta"] = () => {
     <div class="btns"><button class="btn sec" id="cu-re">Reenviar correo</button><button class="btn fantasma" id="cu-otro">Usar otro correo</button></div></div>`;
   const reg = cuentaModo === "registro";
   return `<div class="onb"><div>
-    <div style="display:flex;justify-content:center;margin:24px 0 8px"><img src="icons/icon.svg" alt="" width="72" height="72" style="border-radius:20px;box-shadow:var(--som-f)"></div>
+    <div style="display:flex;justify-content:center;margin:24px 0 8px"><img src="icons/icon-192.png" alt="" width="72" height="72" style="border-radius:20px;box-shadow:var(--som-f)"></div>
     <h1 style="text-align:center">${reg ? "Crea tu cuenta" : "Inicia sesión"}</h1>
     <p class="t2" style="text-align:center">${reg ? "Te enviaremos un correo para confirmar que es tuyo." : "Bienvenida/o de nuevo a Comunidad Activa."}</p>
     <form id="f-cu">
