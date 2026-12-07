@@ -315,7 +315,6 @@ V[""] = () => {
     <div class="grid2">
       <a class="accion p-durazno deco-estrella" href="#/riesgo"><span class="tile c-nar">${icon("alert")}</span><div><h3>${T("enRiesgo")}</h3><p>${T("enRiesgoSub")}</p></div></a>
       <a class="accion p-agua deco-flor" href="#/reportar"><span class="tile c-azu">${icon("mappin")}</span><div><h3>${T("reportar")}</h3><p>${T("reportarSub")}</p></div></a>
-      <a class="accion p-rosa deco-asterisco" href="#/apoyo" style="grid-column:1/-1;min-height:0"><span class="tile c-mor">${icon("heart")}</span><div><h3>${T("apoyo")}</h3><p>${T("apoyoSub")}</p></div></a>
     </div>
 
     <div style="height:14px"></div>
