@@ -146,7 +146,7 @@ function pasos(estado) {
 // Botón SOS: mantener presionado 1.5 s para activar (evita activaciones accidentales)
 function activarBotonSOS(btn) {
   if (!btn) return;
-  const DUR = 1500; let inicio = 0, raf = 0;
+  const DUR = 1000; let inicio = 0, raf = 0;
   const reset = () => { cancelAnimationFrame(raf); btn.style.setProperty("--prog", 0); btn.classList.remove("activo"); inicio = 0; };
   const paso = t => {
     const p = Math.min(1, (t - inicio) / DUR);
@@ -347,7 +347,7 @@ V["emergencia"] = () => `
     <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 0 10px">
       <button class="sos-btn grande" id="sos-em" aria-label="Mantén presionado para pedir ayuda"><span class="nucleo"><b>SOS</b><small>Mantén presionado</small></span></button>
       <h2 style="margin-top:34px;margin-bottom:4px">Mantén presionado para pedir ayuda</h2>
-      <p class="t2" style="max-width:320px">Tendrás 5 segundos para cancelar. Se llamará al 911 y podrás avisar a tus contactos con tu ubicación.</p>
+      <p class="t2" style="max-width:320px">Tendrás 3 segundos para cancelar. Se llamará al 911 y podrás avisar a tus contactos con tu ubicación.</p>
     </div>
 
     <h2>Llamar directamente</h2>
@@ -377,7 +377,7 @@ V["emergencia"].despues = () => {
 };
 
 // ---------------- SOS activado ----------------
-const sos = { tipo: "seguridad", n: 5, timer: 0, ubic: null, fase: "cuenta" };
+const sos = { tipo: "seguridad", n: 3, timer: 0, ubic: null, fase: "cuenta" };
 const TIPOS_SOS = { seguridad: { n: "Seguridad", i: "shield" }, medica: { n: "Médica", i: "pulse" }, incendio: { n: "Incendio", i: "flame" } };
 V["sos"] = () => {
   if (sos.fase === "cuenta") return `<div class="pantalla-sos">
@@ -426,7 +426,7 @@ V["sos"].despues = () => {
   document.getElementById("sos-comp").onclick = () => enviarUbicacion({ mensaje: `🆘 Tengo una emergencia (${TIPOS_SOS[sos.tipo].n.toLowerCase()}).` });
   document.getElementById("sos-fin").onclick = () => { reiniciarSOS(); toast("Qué bueno que estás a salvo"); location.replace("#/"); };
 };
-function reiniciarSOS() { Object.assign(sos, { n: 5, fase: "cuenta", ubic: null, tipo: "seguridad" }); }
+function reiniciarSOS() { Object.assign(sos, { n: 3, fase: "cuenta", ubic: null, tipo: "seguridad" }); }
 
 // ---------------- Estoy en riesgo ----------------
 V["riesgo"] = () => `

@@ -556,3 +556,13 @@ label[for="pf-foto"] > span:last-child, label[for="ob-foto"] > span:last-child {
 .tabbar .tab-sos { flex: 0 0 auto; max-width: none; }
 .tabbar a, .tabbar .tab-sos { flex: 1 1 0; max-width: none; }
 .tabbar .tab-sos span { margin: 0 auto; }
+
+/* SOS más grande en la barra inferior, sobresaliendo */
+.tabbar { overflow: visible; }
+.tabbar .tab-sos span {
+  width: 78px; height: 78px; margin: -26px auto 0; font-size: 1.15rem; font-weight: 800;
+  box-shadow: 0 0 0 6px var(--fondo), 0 0 0 9px rgba(229,35,47,.25), 0 12px 26px rgba(229,35,47,.45);
+  animation: latido-sos 2s ease-in-out infinite;
+}
+@keyframes latido-sos { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .tabbar .tab-sos span { animation: none; } }
