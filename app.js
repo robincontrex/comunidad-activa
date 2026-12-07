@@ -1137,6 +1137,8 @@ V["perfil"] = () => {
       ${item({ href: "#/mis-reportes", icono: "file", color: "azu", titulo: "Mis reportes", sub: "Consulta el avance de tus reportes" })}
     </div>
 
+    ${/android/i.test(navigator.userAgent) && !matchMedia("(display-mode: standalone)").matches && !document.referrer.startsWith("android-app://") ? `<h2>App para Android</h2><div class="lista">${item({ href: "descargas/comunidad-activa.apk", icono: "download", color: "ver", titulo: "Descargar la app (APK)", sub: "Instálala en tu celular Android · 2.8 MB", attrs: "download" })}</div>` : ""}
+
     <h2>Accesibilidad</h2>
     <div class="card">
       <h3 style="margin-bottom:10px">Tamaño de letra</h3>
