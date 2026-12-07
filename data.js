@@ -84,6 +84,7 @@ const DATA = {
     { id: "robo", nombre: "Robo (ya ocurrió)", icono: "bag", grupo: "seguridad" },
     { id: "danio", nombre: "Daño a propiedad", icono: "hammer", grupo: "seguridad" },
     { id: "violencia", nombre: "Violencia en espacio público", icono: "alert", grupo: "seguridad" },
+    { id: "ciudadano", nombre: "Reporte ciudadano", icono: "file", grupo: "comunitario" },
   ],
   estadosReporte: ["Recibido", "En revisión", "Canalizado", "Atendido"],
   areasCanalizacion: {
@@ -95,6 +96,7 @@ const DATA = {
     robo: "Seguridad Pública · Ayuntamiento de Cuernavaca",
     danio: "Seguridad Pública · Ayuntamiento de Cuernavaca",
     violencia: "Seguridad Pública · Ayuntamiento de Cuernavaca",
+    ciudadano: "Atención Ciudadana · Ayuntamiento de Cuernavaca",
   },
 
   // Tipos de lugares que se buscan en vivo en OpenStreetMap
@@ -119,6 +121,33 @@ const DATA = {
     deporte: { nombre: "Espacio deportivo", icono: "footprints" },
   },
 
+
+  // ---------------- Zonas con más delitos (mapa) ----------------
+  // Fuente oficial: Secretaría de Protección y Auxilio Ciudadano (SEPRAC) de
+  // Cuernavaca, presentado en el Consejo Municipal de Seguridad Pública y
+  // publicado el 2026-11-05. Bimestre agosto–septiembre 2026.
+  // Ubicaciones: centro de la colonia en OpenStreetMap; las marcadas con
+  // aprox: true se ubicaron por calles y lugares de la colonia.
+  // Para actualizar: cambiar periodo, fecha y números con el siguiente informe.
+  zonasRiesgo: {
+    fuente: "SEPRAC Cuernavaca · Consejo Municipal de Seguridad Pública",
+    periodo: "agosto–septiembre 2026",
+    publicado: "5 de noviembre de 2026",
+    totalMunicipio: 2531,
+    enlace: "https://arturortiz.com.mx/centro-vista-hermosa-y-acapantzingo-las-colonias-con-mas-delitos-en-cuernavaca/",
+    colonias: [
+      { nombre: "Centro", delitos: 40, lat: 18.92176, lng: -99.2347 },
+      { nombre: "Vista Hermosa", delitos: 20, lat: 18.9320, lng: -99.2235, aprox: true },
+      { nombre: "Acapantzingo", delitos: 19, lat: 18.90794, lng: -99.22173, nota: "Los Ejidos de Acapantzingo son considerados \"foco rojo\" por falta de cámaras" },
+      { nombre: "Tulipanes", delitos: 16, lat: 18.93351, lng: -99.19074 },
+      { nombre: "La Pradera", delitos: 14, lat: 18.93995, lng: -99.24327 },
+      { nombre: "Ricardo Flores Magón", delitos: 12, lat: 18.9285, lng: -99.19649 },
+      { nombre: "Chapultepec", delitos: 12, lat: 18.92394, lng: -99.1857, aprox: true },
+      { nombre: "Santa María Ahuacatitlán", delitos: 11, lat: 18.9700, lng: -99.2560, aprox: true },
+      { nombre: "Antonio Barona 1ª Sección", delitos: 10, lat: 18.9600, lng: -99.2120, aprox: true },
+      { nombre: "Las Delicias", delitos: 9, lat: 18.9400, lng: -99.2000, aprox: true },
+    ],
+  },
 
   // ---------------- Prevención ----------------
   prevencion: [
@@ -184,7 +213,7 @@ const DATA = {
   ],
 
   // ---------------- Comunidad ----------------
-  colonias: ["Centro", "Chapultepec", "Lomas de Cortés", "Lomas de la Selva", "Ocotepec", "Antonio Barona", "Flores Magón", "Satélite", "Tlaltenango", "Buenavista", "Vista Hermosa", "Otra"],
+  colonias: ["Centro", "Chapultepec", "Lomas de Cortés", "Lomas de la Selva", "Ocotepec", "Antonio Barona", "Flores Magón", "Satélite", "Tlaltenango", "Buenavista", "Vista Hermosa", "Acapantzingo", "Tulipanes", "La Pradera", "Las Delicias", "Santa María Ahuacatitlán", "Otra"],
   encuesta: {
     pregunta: "¿Cuál consideras que es el principal problema de seguridad de tu colonia?",
     opciones: ["Falta de iluminación", "Robos", "Violencia en espacios públicos", "Consumo de sustancias", "Calles en mal estado"],

@@ -20,6 +20,7 @@ Además: **bienvenida** la primera vez, botón **Salir** (salida rápida a una p
 ## Datos reales
 
 - **Mapa "Cerca de ti":** lugares reales de Cuernavaca descargados de OpenStreetMap (`lugares-base.js`): **C5 Morelos**, Centro de Justicia para las Mujeres, Fiscalía, DIF Cuernavaca, Cruz Roja, Hospital Parres, IMSS, ISSSTE, bomberos y policía, con su nombre real y distancia. Funcionan al instante y sin internet; si hay conexión, la app intenta actualizarlos en vivo.
+- **Zonas de peligro:** el mapa marca las 10 colonias con más delitos según la SEPRAC Cuernavaca (Consejo Municipal de Seguridad Pública, bimestre agosto–septiembre 2026, publicado el 5 de noviembre de 2026) y avisa si la persona está dentro de una. Se actualizan en `data.js` → `zonasRiesgo`.
 - **Salud solo pública:** primero lo gratuito para toda la población (Servicios de Salud / IMSS-Bienestar), luego Cruz Roja y al final IMSS/ISSSTE/SEDENA (derechohabientes). Los privados no se muestran.
 - **Comunidad:** espacios públicos reales cerca de la persona (bibliotecas, centros culturales y comunitarios, deportivos), ordenados por distancia.
 - **Avisos en vivo:** clima y probabilidad de lluvia por hora (Open-Meteo), sismos recientes en 400 km (USGS) y enlaces al tráfico en vivo de Google Maps y Waze. Las alertas de lluvia, tormenta, calor o sismo se generan solas a partir de esos datos.

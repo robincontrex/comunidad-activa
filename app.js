@@ -266,7 +266,7 @@ V[""] = () => {
     <div class="hero-top">
       <span class="chip-ubic">${icon("mappin", "s")}${esc(p.colonia ? p.colonia + ", Cuernavaca" : DATA.ciudad)}</span>
       <div class="hero-acciones">
-        <a class="btn-hero icono" href="#/alertas" aria-label="Avisos">${icon("bell", "s")}<i class="punto-badge" id="badge" hidden></i></a>
+        <a class="btn-hero icono" href="#/alertas" aria-label="Avisos">${icon("bell", "s")}</a>
         <a class="btn-hero icono" href="#/perfil" aria-label="Mi perfil" style="padding:0;overflow:hidden">${avatar(38)}</a>
         <button class="btn-hero" data-salir aria-label="Salida rápida">${icon("logout", "s")}Salir</button>
       </div>
@@ -285,8 +285,7 @@ V[""] = () => {
     <div class="grid2">
       <a class="accion" href="#/riesgo"><span class="tile c-nar">${icon("alert")}</span><div><h3>${T("enRiesgo")}</h3><p>${T("enRiesgoSub")}</p></div></a>
       <a class="accion" href="#/reportar"><span class="tile c-azu">${icon("mappin")}</span><div><h3>${T("reportar")}</h3><p>${T("reportarSub")}</p></div></a>
-      <a class="accion" href="#/apoyo"><span class="tile c-mor">${icon("heart")}</span><div><h3>${T("apoyo")}</h3><p>${T("apoyoSub")}</p></div></a>
-      <a class="accion" href="#/prevenir"><span class="tile c-ver">${icon("shieldcheck")}</span><div><h3>${T("prevenir")}</h3><p>${T("prevenirSub")}</p></div></a>
+      <a class="accion" href="#/apoyo" style="grid-column:1/-1;min-height:0"><span class="tile c-mor">${icon("heart")}</span><div><h3>${T("apoyo")}</h3><p>${T("apoyoSub")}</p></div></a>
     </div>
 
     <div style="height:14px"></div>
@@ -295,32 +294,16 @@ V[""] = () => {
       : `<a class="card grad fila" href="#/acompaname"><span class="tile" style="background:rgba(255,255,255,.18);color:#fff">${icon("footprints")}</span>
         <div class="cuerpo"><h3>Acompáñame</h3><p>¿Vas a algún lugar? Avisa tu ruta a alguien de confianza</p></div>${icon("right")}</a>`}
 
-    <a class="card fila" href="#/mapa"><span class="tile c-p">${icon("locate")}</span>
-      <div class="cuerpo"><h3>Servicios cerca de ti</h3><p>Policía, C5, hospitales y bomberos con su nombre real</p></div><span class="t3">${icon("right", "s")}</span></a>
-
     <div class="seccion-tit"><h2>Mis reportes</h2><a href="#/mis-reportes">Ver todos</a></div>
     ${ultimo ? `<a class="card" href="#/mis-reportes" style="display:block;color:inherit">
         <div class="fila"><span class="tile c-azu">${icon(catDe(ultimo.cat).icono)}</span><div class="cuerpo"><h3>${esc(catDe(ultimo.cat).nombre)}</h3><p>${esc(ultimo.folio)} · ${esc(ultimo.colonia)}</p></div><span class="chip">${DATA.estadosReporte[ultimo.estado]}</span></div>
         ${pasos(ultimo.estado)}</a>`
       : `<a class="card fila" href="#/reportar"><span class="tile c-gri">${icon("file")}</span><div class="cuerpo"><h3>Aún no tienes reportes</h3><p>Reporta una calle sin luz, un espacio abandonado…</p></div><span class="t3">${icon("plus", "s")}</span></a>`}
 
-    <div class="seccion-tit"><h2>Avisos en tu zona</h2><a href="#/alertas">Ver todos</a></div>
-    <a class="card fila" href="#/alertas" id="home-aviso"><span class="tile c-azu">${icon("rain")}</span><div class="cuerpo"><h3>Consultando el clima…</h3><p>Lluvia, calor y sismos en tiempo real</p></div></a>
-
-    <a class="card fila" href="#/aprende"><span class="tile c-ver">${icon("sparkles")}</span><div class="cuerpo"><h3>¿Qué harías si…?</h3><p>${DATA.quiz.length} situaciones para aprender a actuar</p></div><span class="t3">${icon("right", "s")}</span></a>
-
     <p class="t3" style="text-align:center;margin-top:18px">Comunidad Activa es un medio complementario y no sustituye al 911.</p>
   </div>`;
 };
-V[""].despues = async () => {
-  activarBotonSOS(document.getElementById("sos-home"));
-  const d = await cargarAvisos();
-  const el = document.getElementById("home-aviso"); if (!el) return;
-  const al = d.alertas[0];
-  if (al) { el.innerHTML = `<span class="tile ${al.nivel === "alto" ? "c-sos" : "c-nar"}">${icon(al.icono)}</span><div class="cuerpo"><h3>${al.titulo}</h3><p>${al.texto}</p></div>`; document.getElementById("badge")?.removeAttribute("hidden"); }
-  else if (d.clima) el.innerHTML = `<span class="tile c-azu">${icon(d.clima.cod >= 51 ? "rain" : "sparkles")}</span><div class="cuerpo"><h3>${d.clima.temp}° · ${d.clima.desc}</h3><p>Sin alertas por ahora en tu zona</p></div>`;
-  else el.innerHTML = `<span class="tile c-gri">${icon("wifi")}</span><div class="cuerpo"><h3>Avisos no disponibles</h3><p>Revisa tu conexión a internet</p></div>`;
-};
+V[""].despues = () => activarBotonSOS(document.getElementById("sos-home"));
 async function cargarAvisos() {
   const u = store.get("ultimaUbic", null) || DATA.centroMapa, pr = prefs().alertas;
   const [c, s] = await Promise.all([AVISOS.clima(u.lat, u.lng).catch(() => null), AVISOS.sismos(u.lat, u.lng).catch(() => null)]);
@@ -428,14 +411,6 @@ V["riesgo"] = () => `
       ${item({ href: "tel:911", icono: "phone", color: "sos", titulo: "Llamar al 911", sub: "Si el riesgo aumenta, no esperes" })}
       ${item({ href: "#/apoyo", icono: "heart", color: "mor", titulo: "Opciones de apoyo", sub: "Hablar con alguien, orientación, atención por violencia" })}
     </div>
-    <h2>Mientras tanto</h2>
-    <div class="lista">
-      ${[["Si alguien te sigue", "Entra a un negocio abierto o a un lugar con gente y pide ayuda.", "users"],
-         ["Si estás sola/o en una zona insegura", "Camina por calles iluminadas y mantente en llamada con alguien.", "bulb"],
-         ["Si hay un conflicto que puede escalar", "Aléjate y no respondas a provocaciones.", "alert"],
-         ["Si vives violencia en casa", "Ten identificada una salida y acuerda una palabra clave con alguien de confianza.", "home"]]
-        .map(([t, s, i]) => item({ icono: i, color: "gri", titulo: t, sub: s, flecha: false, tag: "div" })).join("")}
-    </div>
   </div>`;
 V["riesgo"].despues = () => {
   document.getElementById("r-avisar").onclick = () => {
@@ -528,22 +503,18 @@ V["reportar"] = () => {
   return `
   ${appbar("Nuevo reporte")}
   <div class="cont">
-    ${aviso("sos", "siren", `¿Hay alguien en peligro <b>ahora</b>? <a href="tel:911"><b>Llama al 911</b></a>.`)}
     <form id="f-rep">
-      <label class="et">1. ¿Qué quieres reportar?</label>
-      <div class="cat-grid">${DATA.categoriasReporte.map(c => `<button type="button" class="cat" data-cat="${c.id}">${icon(c.icono, "s")}${c.nombre}</button>`).join("")}</div>
-
-      <label class="et">2. ¿Dónde?</label>
+      <label class="et">1. ¿Dónde?</label>
       <div id="mini" class="mini-mapa"></div>
       <p class="t3" id="rp-ubtxt" style="margin-top:6px">${icon("locate", "s")} Buscando tu ubicación… puedes mover el pin.</p>
       <select id="rp-col" required><option value="">Colonia</option>${DATA.colonias.map(c => `<option ${c === p.colonia ? "selected" : ""}>${c}</option>`).join("")}</select>
       <input id="rp-ref" style="margin-top:8px" placeholder="Calle o referencia (ej. frente a la primaria)">
 
-      <label class="et" for="rp-desc">3. Describe la situación</label>
+      <label class="et" for="rp-desc">2. Describe la situación</label>
       <textarea id="rp-desc" required placeholder="Ej. La calle permanece sin iluminación durante la noche."></textarea>
       <p class="t3">No escribas nombres ni datos personales de otras personas.</p>
 
-      <label class="et">4. Fotografía <span class="t3">(opcional)</span></label>
+      <label class="et">3. Fotografía <span class="t3">(opcional)</span></label>
       <label class="foto-drop" for="rp-foto">${icon("camera")}<span id="rp-ftxt">Agregar foto</span></label>
       <input id="rp-foto" type="file" accept="image/*" capture="environment" hidden>
       <img id="rp-prev" alt="" style="display:none;width:100%;border-radius:14px;margin-top:8px">
@@ -586,7 +557,7 @@ V["reportar"].despues = async () => {
   };
   document.getElementById("f-rep").onsubmit = e => {
     e.preventDefault();
-    if (!rep.cat) return toast("Elige qué quieres reportar");
+    rep.cat = rep.cat || "ciudadano";
     const rs = store.get("reportes", []);
     const folio = `CA-${new Date().getFullYear()}-${String(Math.floor(10000 + Math.random() * 90000))}`;
     const r = { folio, fecha: Date.now(), cat: rep.cat, colonia: document.getElementById("rp-col").value, referencia: document.getElementById("rp-ref").value.trim(),
@@ -642,6 +613,29 @@ V["mis-reportes"].despues = () => {
 // ---------------- Mapa (lugares reales) ----------------
 let mapa = null, capaLugares = null;
 const mapaEstado = { filtro: "todos", lugares: [], yo: null };
+const Z = () => DATA.zonasRiesgo;
+const nivelZona = n => n >= 20 ? { t: "Muy alta", c: "#dc2626" } : n >= 12 ? { t: "Alta", c: "#ea580c" } : { t: "Media", c: "#d97706" };
+const radioZona = n => 350 + n * 12; // metros
+function zonaDe(p) {
+  return Z().colonias.map(z => ({ ...z, d: distKm(p, z) * 1000 })).filter(z => z.d <= radioZona(z.delitos)).sort((a, b) => b.delitos - a.delitos)[0];
+}
+function pintarZonas() {
+  if (!mapa) return;
+  Z().colonias.forEach(z => {
+    const n = nivelZona(z.delitos);
+    L.circle([z.lat, z.lng], { radius: radioZona(z.delitos), color: n.c, weight: 2, fillColor: n.c, fillOpacity: .22 }).addTo(mapa)
+      .bindPopup(`<b>⚠ Zona de peligro: ${esc(z.nombre)}</b><br>${z.delitos} delitos en ${Z().periodo}<br>Incidencia: ${n.t}${z.nota ? "<br>" + esc(z.nota) : ""}${z.aprox ? "<br><i>Ubicación aproximada</i>" : ""}<br><small>Fuente: ${Z().fuente}</small>`);
+  });
+}
+function listaZonas() {
+  const max = Z().colonias[0].delitos;
+  return `<div class="card">
+    <div class="fila"><span class="tile c-sos">${icon("alert")}</span><div class="cuerpo"><h3>Colonias con más delitos</h3><p>Cuernavaca · ${Z().periodo}</p></div></div>
+    ${Z().colonias.map((z, i) => { const n = nivelZona(z.delitos); return `<div class="barra"><div class="f"><span>${i + 1}. ${esc(z.nombre)}</span><span>${z.delitos}</span></div><div class="pista"><div style="width:${z.delitos / max * 100}%;background:${n.c}"></div></div></div>`; }).join("")}
+    <p class="t3" style="margin:10px 0 0">Fuente: ${Z().fuente}, publicado el ${Z().publicado}. Total en el municipio: ${Z().totalMunicipio.toLocaleString("es-MX")} delitos en el bimestre. Las zonas del mapa son aproximadas. <a href="${Z().enlace}" target="_blank" rel="noopener">Ver nota</a></p>
+  </div>
+  ${aviso("info", "info", "Una zona marcada no significa que todas sus calles sean peligrosas: indica dónde se registraron más delitos. Toma precauciones y usa <b>Acompáñame</b> si vas por ahí.")}`;
+}
 function capaBase() {
   return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -653,9 +647,13 @@ function pinIcon(color, ico) {
 V["mapa"] = () => `
   <header class="appbar"><div class="titulo" style="padding-left:6px">Cerca de ti</div><button class="salir" data-salir>${icon("logout", "s")}Salir</button></header>
   <div class="cont">
-    <div class="chips">${[["todos", "Todos", "map"], ...Object.entries(DATA.tiposLugar).map(([k, t]) => [k, t.nombre, t.icono]), ["reportes", "Mis reportes", "file"]]
+    <div class="chips">${[["todos", "Todos", "map"], ["zonas", "Zonas de peligro", "alert"], ...Object.entries(DATA.tiposLugar).map(([k, t]) => [k, t.nombre, t.icono]), ["reportes", "Mis reportes", "file"]]
       .map(([k, n, i]) => `<button class="chip-sel ${mapaEstado.filtro === k ? "on" : ""}" data-f="${k}">${icon(i, "s")}${n}</button>`).join("")}</div>
   </div>
+  <div class="cont" style="margin-bottom:8px"><div class="leyenda" style="display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--tinta-2)">
+    <span><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#dc2626;margin-right:4px"></i>Zona de peligro muy alta</span>
+    <span><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#ea580c;margin-right:4px"></i>Alta</span>
+    <span><i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#d97706;margin-right:4px"></i>Media</span></div></div>
   <div class="mapa-wrap"><div id="mapa"></div><button class="mapa-btn" id="mp-yo" aria-label="Centrar en mi ubicación">${icon("locate")}</button></div>
   <div class="cont"><div id="mp-estado"></div><div id="mp-lista"></div></div>`;
 V["mapa"].despues = async () => {
@@ -664,6 +662,7 @@ V["mapa"].despues = async () => {
   if (typeof L !== "undefined") {
     mapa = L.map("mapa", { zoomControl: false }).setView([c.lat, c.lng], c.zoom);
     capaBase().addTo(mapa);
+    pintarZonas();
     capaLugares = L.layerGroup().addTo(mapa);
     setTimeout(() => mapa && mapa.invalidateSize(), 120);
   } else document.getElementById("mapa").innerHTML = `<div style="padding:16px">${aviso("nar", "wifi", "El mapa necesita internet para cargar. Abajo verás la lista de lugares.")}</div>`;
@@ -688,9 +687,11 @@ async function buscarLugares() {
     if (!aprox) L.marker([yo.lat, yo.lng], { icon: L.divIcon({ className: "", html: '<div class="pin-yo"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(capaLugares).bindPopup("Estás aquí");
   }
   pintarLugares();
+  const zona = !aprox && zonaDe(yo);
+  const avisoZona = zona ? aviso("sos", "alert", `<b>Estás en o cerca de una zona de peligro: ${esc(zona.nombre)}</b> (${zona.delitos} delitos en ${Z().periodo}). Mantente alerta y considera activar <a href="#/acompaname"><b>Acompáñame</b></a>.`) : "";
   const fuentes = () => "OpenStreetMap" + (mapaEstado.lugares.some(l => l.fuente === "google") ? " y Google" : "");
   const pie = extra => `<p class="t3" style="margin:12px 0 4px">${icon("check", "s")} ${mapaEstado.lugares.filter(l => l.d <= 10).length} lugares reales a menos de 10 km ${aprox ? "del centro de Cuernavaca (activa tu ubicación para ordenar por cercanía)" : "de ti"} · Datos: ${fuentes()}${extra}</p>`;
-  est.innerHTML = pie(" · actualizando…");
+  est.innerHTML = avisoZona + pie(" · actualizando…");
   // 3) Actualización en vivo: Google (si hay clave) y OpenStreetMap
   const [g, vivos] = await Promise.all([GOOGLE.lugares(yo.lat, yo.lng).catch(() => null), LUGARES.vivo(yo.lat, yo.lng)]);
   if (!document.getElementById("mp-estado")) return;
@@ -698,7 +699,7 @@ async function buscarLugares() {
   if (vivos) todos = LUGARES.unirCerca(todos, vivos);
   if (g) todos = LUGARES.unirCerca(todos, g);
   ponerLugares(todos, yo); pintarLugares();
-  est.innerHTML = pie(vivos || g ? " · actualizado en vivo" : "");
+  est.innerHTML = avisoZona + pie(vivos || g ? " · actualizado en vivo" : "");
 }
 function pintarLugares() {
   const lista = document.getElementById("mp-lista");
@@ -706,6 +707,7 @@ function pintarLugares() {
   const f = mapaEstado.filtro;
   if (capaLugares) capaLugares.eachLayer(l => { if (l.options.lugar) capaLugares.removeLayer(l); });
 
+  if (f === "zonas") { lista.innerHTML = listaZonas(); return; }
   if (f === "reportes") {
     const rs = store.get("reportes", []).filter(r => r.ubic);
     rs.forEach(r => mapa && L.marker([r.ubic.lat, r.ubic.lng], { icon: pinIcon("#f07a00", catDe(r.cat).icono), lugar: true }).addTo(capaLugares).bindPopup(`<b>${esc(catDe(r.cat).nombre)}</b><br>${esc(r.folio)} · ${DATA.estadosReporte[r.estado]}`));
@@ -806,9 +808,7 @@ V["apoyo"] = ([sitId, necId] = []) => {
   if (!sitId) return `${appbar("Necesito apoyo")}
     <div class="intro"><p>No necesitas saber a qué institución acudir. Cuéntanos qué estás viviendo:</p></div>
     <div class="cont">
-      <div class="lista">${DATA.situaciones.map(s => item({ href: "#/apoyo/" + s.id, icono: s.icono, color: "mor", titulo: s.texto, sub: s.sub })).join("")}</div>
-      <h2>Líneas gratuitas 24 horas</h2>
-      <div class="lista">${DATA.lineas.filter(l => l.id !== "089").map(l => item({ href: telLink(l.tel), icono: l.icono, color: { rojo: "sos", morado: "mor", azul: "azu" }[l.color], titulo: l.nombre, sub: `${l.numero} · ${l.desc}` })).join("")}</div>
+      <div class="lista">${DATA.situaciones.filter(s => s.id !== "otra").map(s => item({ href: "#/apoyo/" + s.id, icono: s.icono, color: "mor", titulo: s.texto, sub: s.sub })).join("")}</div>
       <div class="lista">${item({ href: "#/apoyo/directorio", icono: "book", color: "p", titulo: "Directorio completo", sub: "Instituciones en Cuernavaca por tipo de apoyo" })}</div>
       ${notaApoyo()}
     </div>`;
@@ -837,8 +837,7 @@ V["apoyo"] = ([sitId, necId] = []) => {
 
 // ---------------- Comunidad ----------------
 V["comunidad"] = () => {
-  const p = perfil(), voto = store.get("voto", null), e = DATA.encuesta;
-  const votos = e.baseVotos.map((v, i) => v + (voto === i ? 1 : 0)), total = votos.reduce((a, b) => a + b, 0);
+  const p = perfil();
   const rsCol = store.get("reportes", []).filter(r => r.colonia === p.colonia).length, props = store.get("propuestas", []);
   return `<header class="appbar"><div class="titulo" style="padding-left:6px">Comunidad</div><button class="salir" data-salir>${icon("logout", "s")}Salir</button></header>
   <div class="cont">
@@ -851,41 +850,16 @@ V["comunidad"] = () => {
       <a class="accion" href="#/alertas" style="min-height:0"><span class="tile c-nar">${icon("bell")}</span><div><h3>Avisos</h3><p>Clima y sismos en vivo</p></div></a>
     </div>` : ""}
 
-    <h2>Encuesta ciudadana</h2>
-    <div class="card"><span class="chip">${icon("chart", "s")}Encuesta</span><h3 style="margin:10px 0 6px">${e.pregunta}</h3>
-      ${voto === null ? e.opciones.map((o, i) => `<button class="op" data-voto="${i}" style="margin-bottom:8px"><span class="letra">${i + 1}</span>${o}</button>`).join("")
-        : e.opciones.map((o, i) => `<div class="barra"><div class="f"><span>${o}${voto === i ? " · tu voto" : ""}</span><span>${Math.round(votos[i] / total * 100)}%</span></div><div class="pista"><div style="width:${votos[i] / total * 100}%"></div></div></div>`).join("") + `<p class="t3">${total} participantes (incluye votos de muestra)</p>`}
-    </div>
-
     <h2>Propón una idea</h2>
     <div class="card"><p class="t2" style="font-size:.9rem">¿Qué se podría hacer para prevenir la violencia en tu colonia?</p>
       <textarea id="cm-prop" placeholder="Ej. Talleres para jóvenes en el parque los sábados"></textarea>
       <button class="btn bloque" style="margin-top:10px" id="cm-env">${icon("send", "s")}Enviar propuesta</button>
       ${props.length ? `<p class="t3" style="margin:10px 0 0">Has enviado ${props.length} propuesta(s). ¡Gracias!</p>` : ""}</div>
 
-    <div class="seccion-tit"><h2>Espacios y actividades cerca de ti</h2></div>
-    <p class="t2" style="font-size:.88rem;margin-top:-4px">Bibliotecas, centros culturales, centros comunitarios y deportivos <b>públicos</b>. Muchos ofrecen talleres gratuitos: pregunta por su programación.</p>
-    <div class="chips" id="es-f">${[["todos", "Todos"], ...Object.entries(DATA.tiposEspacio).map(([k, t]) => [k, t.nombre])].map(([k, n], i) => `<button class="chip-sel ${i ? "" : "on"}" data-es="${k}">${n}</button>`).join("")}</div>
-    <div id="espacios"><div class="cargando"><span class="spinner"></span>Buscando espacios cerca de ti…</div></div>
-    <p class="t3">Fuente: OpenStreetMap. Se ordenan según tu ubicación.</p>
   </div>`;
 };
-V["comunidad"].despues = async () => {
-  let filtro = "todos", yo = store.get("ultimaUbic", null) || DATA.centroMapa, espacios = ESPACIOS_COMUNIDAD;
-  const pintar = () => {
-    const el = document.getElementById("espacios"); if (!el) return;
-    const ls = espacios.filter(e => filtro === "todos" || e.tipo === filtro).map(e => ({ ...e, d: distKm(yo, e) })).sort((a, b) => a.d - b.d).slice(0, 6);
-    el.innerHTML = ls.map(e => { const t = DATA.tiposEspacio[e.tipo]; return `<div class="card"><div class="fila" style="align-items:flex-start"><span class="tile c-ver">${icon(t.icono)}</span>
-      <div class="cuerpo"><h3>${esc(e.nombre)}</h3><p>${t.nombre} · <b>${fmtDist(e.d)}</b>${e.fuente === "google" ? ` · <span class="chip gri">Google</span>` : ""}</p>${e.direccion ? `<p>${esc(e.direccion)}</p>` : ""}</div></div>
-      <div class="btns">${e.tel ? `<a class="btn chico" href="${telLink(e.tel)}">${icon("phone", "s")}Preguntar actividades</a>` : ""}<a class="btn sec chico" target="_blank" rel="noopener" href="${e.url || rutaA(e.lat, e.lng)}">${icon("navigation", "s")}${e.url ? "Ver en Google Maps" : "Cómo llegar"}</a></div></div>`; }).join("");
-  };
-  $app.querySelectorAll("[data-es]").forEach(b => b.onclick = () => { filtro = b.dataset.es; $app.querySelectorAll("[data-es]").forEach(x => x.classList.toggle("on", x === b)); pintar(); });
-  pintar();
-  const u = await ubicacion(); if (u) { yo = u; pintar(); }
-  const g = await GOOGLE.espacios(yo.lat, yo.lng).catch(() => null);
-  if (g) { espacios = LUGARES.unirCerca(ESPACIOS_COMUNIDAD, g); pintar(); }
+V["comunidad"].despues = () => {
   document.getElementById("cm-col").onchange = e => { store.set("perfil", { ...perfil(), colonia: e.target.value }); render(); };
-  $app.querySelectorAll("[data-voto]").forEach(b => b.onclick = () => { store.set("voto", +b.dataset.voto); toast("¡Gracias por participar!"); render(); });
   document.getElementById("cm-env").onclick = () => {
     const t = document.getElementById("cm-prop").value.trim(); if (!t) return toast("Escribe tu propuesta primero");
     store.set("propuestas", [...store.get("propuestas", []), { texto: t, fecha: Date.now(), colonia: perfil().colonia }]); toast("¡Propuesta enviada!"); render();
@@ -976,9 +950,6 @@ V["perfil"] = () => {
       <label class="et" for="ct-t">Celular (10 dígitos)</label><input id="ct-t" type="tel" inputmode="numeric" placeholder="777 123 4567">
       <button class="btn sec bloque" style="margin-top:14px" id="ct-a">${icon("plus", "s")}Agregar contacto</button></div>` : ""}
 
-    <h2>Avisos que quiero recibir</h2>
-    <div class="lista">${DATA.tiposAlerta.map(t => `<div class="item"><span class="cuerpo"><b>${t}</b></span><label class="switch"><input type="checkbox" data-al="${t}" ${pr.alertas.includes(t) ? "checked" : ""}><span></span></label></div>`).join("")}</div>
-
     <h2>Accesibilidad</h2>
     <div class="card">
       <h3 style="margin-bottom:10px">Tamaño de letra</h3>
@@ -1012,7 +983,6 @@ V["perfil"].despues = () => {
     store.set("contactos", [...contactos(), { nombre: n, tel: t }]); toast("Contacto agregado"); render();
   };
   $app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const cs = contactos(); cs.splice(b.dataset.q, 1); store.set("contactos", cs); render(); });
-  $app.querySelectorAll("[data-al]").forEach(c => c.onchange = () => store.set("prefs", { ...prefs(), alertas: [...$app.querySelectorAll("[data-al]:checked")].map(x => x.dataset.al) }));
   $app.querySelectorAll("[data-letra]").forEach(b => b.onclick = () => { store.set("prefs", { ...prefs(), letra: b.dataset.letra }); render(); });
   document.getElementById("pf-con").onchange = e => { store.set("prefs", { ...prefs(), contraste: e.target.checked }); render(); };
   const pv = document.getElementById("pf-voz");
