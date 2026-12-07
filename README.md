@@ -41,10 +41,10 @@ Por las condiciones de Google, sus lugares aparecen en la lista con la etiqueta 
 
 ## Reportes en la nube y Panel de administración (Firestore, gratis)
 
-Los reportes se guardan en **Firebase Firestore**. Cada persona solo ve los suyos; las cuentas en `ADMIN_EMAILS` (`firebase-config.js`) ven **Perfil → Panel de administración** con todos los reportes, filtros y cambio de estado.
+Los reportes se guardan en **Firebase Firestore**. Cada persona solo ve los suyos; las cuentas administradoras ven **Perfil → Panel de administración** con todos los reportes, filtros y cambio de estado.
 
 1. Firebase → **Compilación → Firestore Database → Crear base de datos** → modo de producción.
-2. Agrega el correo de administración en `ADMIN_EMAILS` y en las reglas.
+2. Los correos de administración van **solo en las reglas** (no en el código, que es público). La app detecta sola quién es administrador.
 3. Pega estas reglas en **Firestore → Reglas** y publica (cambia el correo):
 
 ```

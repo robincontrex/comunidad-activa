@@ -27,6 +27,5 @@ const FIREBASE_CONFIG = {
 };
 */
 
-// Correos de las personas administradoras (ven el Panel de administración).
-// También deben estar en las reglas de Firestore (ver README) para que funcione.
-const ADMIN_EMAILS = [];
+// Los correos de administración NO van aquí (este archivo es público):
+// se escriben solo en las reglas de Firestore (ver README).

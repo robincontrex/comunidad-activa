@@ -2,8 +2,8 @@
 // Base de datos de reportes — Firebase Firestore (plan gratuito)
 // ---------------------------------------------------------------------
 // - Cada persona guarda sus reportes en la nube y solo puede ver los suyos.
-// - Las cuentas de ADMIN_EMAILS (firebase-config.js) ven el Panel de
-//   administración: todos los reportes y cambio de estado.
+// - Las cuentas administradoras (definidas en las reglas de Firestore) ven
+//   el Panel de administración: todos los reportes y cambio de estado.
 // - La seguridad real la ponen las REGLAS de Firestore (ver README),
 //   no este archivo: aunque alguien modifique la página, no puede leer
 //   reportes ajenos.
@@ -12,14 +12,24 @@
 
 const DB = (() => {
   let fs = null;
-  const admins = (typeof ADMIN_EMAILS !== "undefined" ? ADMIN_EMAILS : []).map(e => e.trim().toLowerCase());
+  // Quién es administrador lo deciden las REGLAS de Firestore (privadas). La app
+  // lo detecta intentando leer la lista general: solo un administrador puede.
+  // Así los correos de administración no quedan escritos en el código público.
+  let admin = { uid: null, es: false };
 
   function listo() {
     if (fs) return true;
     try { if (typeof firebase !== "undefined" && firebase.firestore && AUTH.user) { fs = firebase.firestore(); return true; } } catch {}
     return false;
   }
-  const esAdmin = () => !!(AUTH.user && AUTH.user.emailVerified && admins.includes((AUTH.user.email || "").toLowerCase()));
+  const esAdmin = () => !!(AUTH.user && admin.uid === AUTH.user.uid && admin.es);
+  async function verificarAdmin() {
+    if (!listo()) return false;
+    if (admin.uid === AUTH.user.uid) return admin.es;
+    try { await fs.collection("reportes").orderBy("fecha", "desc").limit(1).get(); admin = { uid: AUTH.user.uid, es: true }; }
+    catch { admin = { uid: AUTH.user.uid, es: false }; }
+    return admin.es;
+  }
 
   // Guarda un reporte nuevo; devuelve el id de la nube o null si quedó solo en el celular
   async function guardar(r, perfil) {
@@ -59,5 +69,5 @@ const DB = (() => {
     await fs.collection("reportes").doc(id).delete();
   }
 
-  return { listo, esAdmin, guardar, mios, todos, cambiarEstado, borrar };
+  return { listo, esAdmin, verificarAdmin, guardar, mios, todos, cambiarEstado, borrar };
 })();

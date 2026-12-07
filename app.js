@@ -748,7 +748,7 @@ function pintarAdmin() {
   });
 }
 V["admin"].despues = async () => {
-  if (!DB.esAdmin()) return;
+  if (!DB.esAdmin()) { if (await DB.verificarAdmin()) render(); return; }
   $app.querySelectorAll("[data-af]").forEach(b => b.onclick = () => { adm.filtro = b.dataset.af; $app.querySelectorAll("[data-af]").forEach(x => x.classList.toggle("on", x === b)); pintarAdmin(); });
   document.getElementById("adm-col").oninput = e => { adm.colonia = e.target.value; pintarAdmin(); };
   try { adm.lista = await DB.todos(); pintarAdmin(); }
@@ -1167,6 +1167,7 @@ V["perfil"].despues = () => {
     store.set("contactos", [...contactos(), { nombre: n, tel: t }]); toast("Contacto agregado"); render();
   };
   $app.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { const cs = contactos(); cs.splice(b.dataset.q, 1); store.set("contactos", cs); render(); });
+  if (!DB.esAdmin()) DB.verificarAdmin().then(es => { if (es && location.hash.startsWith("#/perfil")) render(); });
   document.getElementById("pf-anon").onchange = e => { store.set("prefs", { ...prefs(), anonimo: e.target.checked }); toast(e.target.checked ? "Tus reportes serán anónimos" : "Tus reportes incluirán tu nombre"); };
   $app.querySelectorAll("[data-letra]").forEach(b => b.onclick = () => { store.set("prefs", { ...prefs(), letra: b.dataset.letra }); render(); });
   document.getElementById("pf-con").onchange = e => { store.set("prefs", { ...prefs(), contraste: e.target.checked }); render(); };
